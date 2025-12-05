@@ -1,0 +1,21 @@
+[project]
+name = "fastapi-aws-starter"
+version = "0.1.0"
+description = "A production-ready FastAPI microservice deployed to AWS using Terraform + GitHub Actions."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [{ name = "Peter Ulsteen", email = "peter@peterulsteen.com" }]
+dependencies = ["fastapi[standard]>=0.123.9"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pre-commit>=4.5.0",
+    "pytest>=9.0.1",
+    "ruff>=0.14.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
