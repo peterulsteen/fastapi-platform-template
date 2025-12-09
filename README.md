@@ -2,11 +2,9 @@
 
 This project aims to serve as a production-ready FastAPI starter template for AWS, with built-in best practices for development, testing, deployment, observability, and DevSecOps. The following roadmap outlines planned features and components for a complete, batteries-included microservice template.
 
-## Roadmap
+## 🚀 Roadmap
 
----
-
-### 1. Core Application
+### 1. 🐍 Core Application
 
 - [ ] FastAPI application with:
   - [ ] `src/` layout and proper packaging
@@ -21,7 +19,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 2. Developer Tooling / DX
+### 2. 🧰 Developer Tooling / DX
 
 - [ ] Python tooling:
   - [ ] `uv` for dependency management + lockfile
@@ -44,7 +42,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 3. Testing
+### 3. 🧪 Testing
 
 - [ ] Unit tests:
   - [ ] Core endpoints (`health`, `info`)
@@ -60,7 +58,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 4. Security / DevSecOps
+### 4. 🔐 Security / DevSecOps
 
 - [ ] Secure headers middleware
 - [ ] Dependency scanning
@@ -70,11 +68,11 @@ This project aims to serve as a production-ready FastAPI starter template for AW
   - [ ] Checkov or tfsec
 - [ ] AWS IAM:
   - [ ] Least-privilege ECS task role
-- [ ] GitHub → AWS auth via OIDC
+- [ ] GitHub → AWS authentication via OIDC
 
 ---
 
-### 5. Infrastructure (Terraform + AWS)
+### 5. ☁️ Infrastructure (Terraform + AWS)
 
 - [ ] Terraform modules for:
   - [ ] ECS Fargate service
@@ -92,7 +90,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 6. Containers & Local Development
+### 6. 🐳 Containers & Local Development
 
 - [ ] Multi-stage Dockerfile with:
   - [ ] `uv` builder stage
@@ -109,7 +107,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 7. Observability
+### 7. 📈 Observability
 
 - [ ] Structured JSON logging
 - [ ] Log correlation (request ID, trace ID)
@@ -125,7 +123,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 8. Optional App Features (“Batteries”)
+### 8. 🔋 Optional App Features (“Batteries Included”)
 
 - [ ] Postgres integration (SQLAlchemy or async driver)
 - [ ] Database migrations via Alembic
@@ -136,7 +134,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 9. Template Generation
+### 9. 🧬 Template Generation
 
 - [ ] Copier or Cookiecutter template supporting:
   - [ ] Project name / module name substitution
@@ -147,7 +145,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-### 10. Documentation
+### 10. 📚 Documentation
 
 - [ ] README with:
   - [ ] Overview
@@ -159,7 +157,7 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 
 ---
 
-## Project Phases
+## 🗺️ Project Phases
 
 This project will be developed in focused phases to ensure a clean, high-quality, and production-ready FastAPI starter template. Each phase builds on the previous to gradually introduce features without overwhelming complexity.
 
