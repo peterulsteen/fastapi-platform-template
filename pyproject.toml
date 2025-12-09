@@ -18,7 +18,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [ "httpx>=0.28.1", "pre-commit>=4.5", "pytest>=9.0.1", "ruff>=0.14.8" ]
+dev = [
+  "httpx>=0.28.1",
+  "pre-commit>=4.5",
+  "pytest>=9.0.1",
+  "ruff>=0.14.8",
+]
 
 [tool.ruff]
 target-version = "py314"
@@ -33,6 +38,8 @@ lint.ignore = [
 ]
 
 [tool.pyproject-fmt]
+column_width = 80
+indent = 2
 keep_full_version = true
 
 [tool.pytest.ini_options]
