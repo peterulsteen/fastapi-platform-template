@@ -1,15 +1,25 @@
 # fastapi-aws-starter
 
-This project aims to serve as a production-ready FastAPI starter template for AWS, with built-in best practices for development, testing, deployment, observability, and DevSecOps. The following roadmap outlines planned features and components for a complete, batteries-included microservice template.
+<p align="center">
+  <img src="https://img.shields.io/badge/FastAPI-Production%20Ready-009485?style=for-the-badge&logo=fastapi" />
+  <img src="https://img.shields.io/badge/Python-3.14-blue?style=for-the-badge&logo=python" />
+  <img src="https://img.shields.io/badge/uv-Dependency%20Manager-000000?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Ruff-Lint%20%26%20Format-orange?style=for-the-badge&logo=ruff" />
+  <img src="https://img.shields.io/badge/Terraform-AWS%20IaC-844FBA?style=for-the-badge&logo=terraform" />
+</p>
+
+A production-ready FastAPI microservice template designed for AWS workloads, emphasizing clarity, correctness, reproducibility, and modern Python developer experience. This project provides a batteries-included foundation for building high-quality cloud services — complete with tooling, infrastructure, observability, DevSecOps integrations, and a scalable architecture suitable for real-world deployments.
+
+---
 
 ## 🚀 Roadmap
 
 ### 1. 🐍 Core Application
 
 - [ ] FastAPI application with:
-  - [ ] `src/` layout and proper packaging
-  - [ ] Application factory (`create_app()`)
-  - [ ] Lifespan hooks for startup/shutdown
+  - [x] `src/` layout and proper packaging
+  - [x] Application factory (`create_app()`)
+  - [x] Lifespan hooks for startup/shutdown
   - [ ] 12-factor configuration using `pydantic-settings`
   - [ ] `GET /api/health`
   - [ ] `GET /api/info`
@@ -22,14 +32,14 @@ This project aims to serve as a production-ready FastAPI starter template for AW
 ### 2. 🧰 Developer Tooling / DX
 
 - [ ] Python tooling:
-  - [ ] `uv` for dependency management + lockfile
-  - [ ] `ruff` for linting and formatting
-  - [ ] `pytest` for testing
+  - [x] `uv` for dependency management + lockfile
+  - [x] `ruff` for linting and formatting
+  - [x] `pytest` for testing
 - [ ] `Justfile` providing common tasks (`dev`, `test`, `lint`, `format`, `check`)
-- [ ] `pre-commit` hooks:
-  - [ ] `ruff` checks
-  - [ ] Formatting
-  - [ ] Basic hygiene hooks (EOF, trailing whitespace)
+- [x] `pre-commit` hooks:
+  - [x] `ruff` checks
+  - [x] Formatting
+  - [x] Basic hygiene hooks (EOF, trailing whitespace)
 - [ ] Version pinning:
   - [ ] Python version
   - [ ] Dependency ranges in `pyproject.toml`
