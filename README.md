@@ -12,6 +12,53 @@ A production-ready FastAPI microservice template designed for AWS workloads, emp
 
 ---
 
+## Quickstart (local)
+
+Prereqs:
+
+- Python (per `pyproject.toml`)
+- `uv` installed
+- Optional: `just` installed
+
+Install dependencies:
+
+```bash
+uv sync
+```
+
+Run the API:
+
+```bash
+uv run fastapi dev src/fastapi_aws_starter/main.py
+```
+
+Or, with `just`:
+
+```bash
+just dev
+```
+
+Run tests:
+
+```bash
+just test
+```
+
+### Configuration
+
+All configuration is via environment variables (12-factor), using the prefix `FASTAPI_AWS_STARTER_`.
+
+Common variables:
+
+- `FASTAPI_AWS_STARTER_APP_NAME` (default: `fastapi-aws-starter`)
+- `FASTAPI_AWS_STARTER_APP_VERSION` (default: `0.1.0`)
+- `FASTAPI_AWS_STARTER_ENVIRONMENT` (default: `dev`)
+- `FASTAPI_AWS_STARTER_LOG_LEVEL` (default: `INFO`)
+
+Local overrides are supported via `.env` / `.env.local`.
+
+---
+
 ## 🚀 Roadmap
 
 ### 1. 🐍 Core Application
@@ -20,11 +67,11 @@ A production-ready FastAPI microservice template designed for AWS workloads, emp
   - [x] `src/` layout and proper packaging
   - [x] Application factory (`create_app()`)
   - [x] Lifespan hooks for startup/shutdown
-  - [ ] 12-factor configuration using `pydantic-settings`
-  - [ ] `GET /api/health`
-  - [ ] `GET /api/info`
+  - [x] 12-factor configuration using `pydantic-settings`
+  - [x] `GET /api/health`
+  - [x] `GET /api/info`
   - [ ] Example CRUD resource (e.g. `/api/widgets`) with Pydantic models
-  - [ ] Standardized error handling
+  - [x] Standardized error handling
   - [ ] CORS configuration
 
 ---
@@ -35,7 +82,7 @@ A production-ready FastAPI microservice template designed for AWS workloads, emp
   - [x] `uv` for dependency management + lockfile
   - [x] `ruff` for linting and formatting
   - [x] `pytest` for testing
-- [ ] `Justfile` providing common tasks (`dev`, `test`, `lint`, `format`, `check`)
+- [x] `Justfile` providing common tasks (`dev`, `test`, `lint`, `format`, `check`)
 - [x] `pre-commit` hooks:
   - [x] `ruff` checks
   - [x] Formatting
@@ -177,19 +224,19 @@ This project will be developed in focused phases to ensure a clean, high-quality
 
 Goal: A clean, running FastAPI service with high-quality structure, tests, and modern Python tooling. No Docker or AWS dependencies yet.
 
-- [ ] `src/` layout with `fastapi_aws_starter` package
-- [ ] Application factory (`create_app()`)
-- [ ] Lifespan hooks for startup/shutdown
-- [ ] 12-factor configuration using `pydantic-settings`
-- [ ] `GET /api/health` endpoint
-- [ ] `GET /api/info` endpoint
+- [x] `src/` layout with `fastapi_aws_starter` package
+- [x] Application factory (`create_app()`)
+- [x] Lifespan hooks for startup/shutdown
+- [x] 12-factor configuration using `pydantic-settings`
+- [x] `GET /api/health` endpoint
+- [x] `GET /api/info` endpoint
 - [ ] Example CRUD resource (e.g. `/api/widgets`) with Pydantic schemas
-- [ ] Unit tests for all endpoints
+- [x] Unit tests for core endpoints (`/`, `/api/health`, `/api/info`)
 - [ ] `uv` for dependency management + lockfile
 - [ ] `ruff` configured in `pyproject.toml`
 - [ ] `pytest` configured in `pyproject.toml`
-- [ ] `Justfile` providing basic commands (`dev`, `test`, `lint`, `format`, `check`)
-- [ ] README with overview and quickstart
+- [x] `Justfile` providing basic commands (`dev`, `test`, `lint`, `format`, `check`)
+- [x] README with overview and quickstart
 
 This completes the minimal version of the template suitable for local development.
 

@@ -12,6 +12,7 @@ classifiers = [
 ]
 dependencies = [
   "fastapi[standard]>=0.123.9",
+  "pydantic-settings>=2.8.1",
   "uvicorn>=0.38.0",
 ]
 

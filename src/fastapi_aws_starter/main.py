@@ -1,30 +1,57 @@
-from contextlib import asynccontextmanager
+import logging
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.routing import APIRouter
+
+from fastapi_aws_starter.api.errors import install_error_handlers
+from fastapi_aws_starter.api.health import router as health_router
+from fastapi_aws_starter.api.info import router as info_router
+from fastapi_aws_starter.logging import configure_logging
+from fastapi_aws_starter.settings import get_settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # TODO: Temporary startup/shutdown hooks.
-    # This will eventually hold DB/telemetry/etc. setup
-    print("[startup] fastapi-aws-starter is starting up")
+    settings = get_settings()
+    configure_logging(level=settings.log_level)
+    logger = logging.getLogger("fastapi_aws_starter")
+
+    # TODO: This will eventually hold DB/telemetry/etc. setup
+    logger.info(
+        "startup",
+        extra={
+            "app": settings.app_name,
+            "version": settings.app_version,
+            "env": settings.environment,
+        },
+    )
     try:
         yield
     finally:
-        print("[shutdown] fastapi-aws-starter is shutting down")
+        logger.info("shutdown")
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
     app = FastAPI(
-        title="fastapi-aws-starter",
-        version="0.1.0",
+        title=settings.app_name,
+        version=settings.app_version,
         lifespan=lifespan,
     )
+
+    install_error_handlers(app)
+
+    api = APIRouter(prefix="/api")
+    api.include_router(health_router, tags=["system"])
+    api.include_router(info_router, tags=["system"])
+    app.include_router(api)
 
     @app.get("/")
     async def root() -> dict[str, str]:
         return {"message": "Hello, world!"}
+
     return app
 
 
