@@ -11,8 +11,11 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
+  "alembic>=1.18.2",
+  "asyncpg>=0.31.0",
   "fastapi[standard]>=0.123.9",
   "pydantic-settings>=2.8.1",
+  "sqlalchemy>=2.0.46",
   "uvicorn>=0.38.0",
 ]
 
