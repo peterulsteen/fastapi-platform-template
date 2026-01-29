@@ -1,0 +1,46 @@
+repos:
+  # --- Core hygiene hooks ---
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0  # keep this updated with `pre-commit autoupdate`
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+
+  # --- Ruff: lint + import sorting + formatting ---
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.8
+    hooks:
+      # Lint + import sort (fixable issues auto-fixed)
+      - id: ruff
+        args: [--fix]
+        types_or: [python]
+      # Code formatting (Black-esque)
+      - id: ruff-format
+        types_or: [python]
+
+  # --- Format pyproject.toml consistently ---
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: "v2.11.1"
+    hooks:
+      - id: pyproject-fmt
+
+  # --- Keep uv.lock in sync ---
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.9.16
+    hooks:
+      - id: uv-lock
+
+  # --- Local hooks that rely on uv-managed tools ---
+  - repo: local
+    hooks:
+      # Ensure imports match declared dependencies
+      - id: deptry
+        name: deptry (via uv)
+        entry: uv run deptry
+        language: system
+        pass_filenames: false
+        args: ["src"]
