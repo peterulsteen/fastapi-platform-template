@@ -27,7 +27,10 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = Field(default="INFO")
 
-    # Database 
+    # Feature flags
+    show_environment: bool = Field(default=False)
+
+    # Database
     database_url: str | None = Field(default=None)
 
 

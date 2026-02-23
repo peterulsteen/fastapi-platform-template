@@ -1,7 +1,7 @@
-import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import structlog
 from fastapi import FastAPI
 from fastapi.routing import APIRouter
 
@@ -17,16 +17,14 @@ from fastapi_aws_starter.settings import get_settings
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(level=settings.log_level)
-    logger = logging.getLogger("fastapi_aws_starter")
+    logger = structlog.stdlib.get_logger("fastapi_aws_starter")
 
     engine = create_engine(settings)
     logger.info(
         "startup",
-        extra={
-            "app": settings.app_name,
-            "version": settings.app_version,
-            "env": settings.environment,
-        },
+        app=settings.app_name,
+        version=settings.app_version,
+        env=settings.environment,
     )
     try:
         async with lifespan_db_connectivity_check(engine):

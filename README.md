@@ -59,162 +59,7 @@ Local overrides are supported via `.env` / `.env.local`.
 
 ---
 
-## 🚀 Roadmap
-
-### 1. 🐍 Core Application
-
-- [ ] FastAPI application with:
-  - [x] `src/` layout and proper packaging
-  - [x] Application factory (`create_app()`)
-  - [x] Lifespan hooks for startup/shutdown
-  - [x] 12-factor configuration using `pydantic-settings`
-  - [x] `GET /api/health`
-  - [x] `GET /api/info`
-  - [ ] Example CRUD resource (e.g. `/api/widgets`) with Pydantic models
-  - [x] Standardized error handling
-  - [ ] CORS configuration
-
----
-
-### 2. 🧰 Developer Tooling / DX
-
-- [ ] Python tooling:
-  - [x] `uv` for dependency management + lockfile
-  - [x] `ruff` for linting and formatting
-  - [x] `pytest` for testing
-- [x] `Justfile` providing common tasks (`dev`, `test`, `lint`, `format`, `check`)
-- [x] `pre-commit` hooks:
-  - [x] `ruff` checks
-  - [x] Formatting
-  - [x] Basic hygiene hooks (EOF, trailing whitespace)
-- [ ] Version pinning:
-  - [ ] Python version
-  - [ ] Dependency ranges in `pyproject.toml`
-  - [ ] Exact versions via `uv.lock`
-  - [ ] Docker base image pinned by digest
-- [ ] RenovateBot:
-  - [ ] Dependency updates for Python
-  - [ ] Docker base image digest updates
-  - [ ] GitHub Actions version updates
-
----
-
-### 3. 🧪 Testing
-
-- [ ] Unit tests:
-  - [ ] Core endpoints (`health`, `info`)
-  - [ ] Example CRUD resource
-  - [ ] Configuration and utilities
-- [ ] Integration tests:
-  - [ ] API + database interaction
-- [ ] End-to-end tests:
-  - [ ] App running via Docker Compose
-- [ ] Infrastructure tests:
-  - [ ] Terraform validation (`terraform fmt`, `terraform validate`)
-  - [ ] Terratest for ECS service + ALB health checks
-
----
-
-### 4. 🔐 Security / DevSecOps
-
-- [ ] Secure headers middleware
-- [ ] Dependency scanning
-- [ ] Static analysis (SAST) via Bandit or Semgrep
-- [ ] Container scanning via Trivy
-- [ ] IaC scanning:
-  - [ ] Checkov or tfsec
-- [ ] AWS IAM:
-  - [ ] Least-privilege ECS task role
-- [ ] GitHub → AWS authentication via OIDC
-
----
-
-### 5. ☁️ Infrastructure (Terraform + AWS)
-
-- [ ] Terraform modules for:
-  - [ ] ECS Fargate service
-  - [ ] Task definition (CPU/memory/env/log config)
-  - [ ] CloudWatch log group
-  - [ ] ALB, target group, listener
-  - [ ] Security groups
-  - [ ] Route53 DNS record
-- [ ] TLS:
-  - [ ] ACM certificate (input or created via module)
-  - [ ] HTTPS listener on ALB
-- [ ] Remote Terraform backend (S3 + DynamoDB or Terraform Cloud)
-- [ ] Resource tagging strategy
-- [ ] Multi-environment structure (dev/stage/prod)
-
----
-
-### 6. 🐳 Containers & Local Development
-
-- [ ] Multi-stage Dockerfile with:
-  - [ ] `uv` builder stage
-  - [ ] Minimal runtime stage
-  - [ ] Non-root execution
-  - [ ] Gunicorn + Uvicorn workers
-  - [ ] Container healthcheck hitting `/api/health`
-- [ ] Docker Compose for local dev:
-  - [ ] App container
-  - [ ] Postgres
-  - [ ] Redis (optional)
-- [ ] `.env.example` for local configuration
-- [ ] Optional: Nix or Devbox environment for reproducible local setup
-
----
-
-### 7. 📈 Observability
-
-- [ ] Structured JSON logging
-- [ ] Log correlation (request ID, trace ID)
-- [ ] Metrics:
-  - [ ] Basic app metrics (request count, latency)
-  - [ ] Prometheus or OTEL-based metrics pipeline
-- [ ] Tracing (OpenTelemetry):
-  - [ ] FastAPI instrumentation
-  - [ ] OTLP exporter configuration
-  - [ ] Support for AWS X-Ray via OTEL collector
-- [ ] CloudWatch log integration
-- [ ] Optional: CloudWatch alarms/dashboards
-
----
-
-### 8. 🔋 Optional App Features (“Batteries Included”)
-
-- [ ] Postgres integration (SQLAlchemy or async driver)
-- [ ] Database migrations via Alembic
-- [ ] Redis caching example
-- [ ] Celery worker example
-- [ ] WebSocket endpoint example
-- [ ] Example JWT/OAuth2 auth flow (stub)
-
----
-
-### 9. 🧬 Template Generation
-
-- [ ] Copier or Cookiecutter template supporting:
-  - [ ] Project name / module name substitution
-  - [ ] Adjusting AWS region/account
-  - [ ] Adjusting Terraform module prefixes
-  - [ ] Adjusting GitHub Actions workflows
-- [ ] Documentation for templating workflow
-
----
-
-### 10. 📚 Documentation
-
-- [ ] README with:
-  - [ ] Overview
-  - [ ] Quickstart (local)
-  - [ ] Deployment guide (AWS)
-  - [ ] Tooling explanations
-- [ ] Architecture diagram
-- [ ] Production checklist
-
----
-
-## 🗺️ Project Phases
+## Project Phases
 
 This project will be developed in focused phases to ensure a clean, high-quality, and production-ready FastAPI starter template. Each phase builds on the previous to gradually introduce features without overwhelming complexity.
 
@@ -231,7 +76,10 @@ Goal: A clean, running FastAPI service with high-quality structure, tests, and m
 - [x] `GET /api/health` endpoint
 - [x] `GET /api/info` endpoint
 - [ ] Example CRUD resource (e.g. `/api/widgets`) with Pydantic schemas
+- [x] Standardized error handling
+- [ ] CORS configuration
 - [x] Unit tests for core endpoints (`/`, `/api/health`, `/api/info`)
+- [ ] Unit tests for CRUD resource, configuration, and utilities
 - [ ] `uv` for dependency management + lockfile
 - [ ] `ruff` configured in `pyproject.toml`
 - [ ] `pytest` configured in `pyproject.toml`
@@ -256,7 +104,9 @@ Goal: Demonstrate how the service runs in containers and interacts with local de
   - [ ] Optional Redis container
 - [ ] `.env.example` for local configuration
 - [ ] Example DB integration (Postgres) with migrations (Alembic)
-- [ ] Integration tests running against Dockerized services
+- [ ] Optional: Nix or Devbox environment for reproducible local setup
+- [ ] Integration tests (API + database interaction)
+- [ ] End-to-end tests (app running via Docker Compose)
 
 This phase demonstrates local dev realism and production-like fidelity.
 
@@ -278,7 +128,8 @@ Goal: Provide a complete, production-grade AWS deployment path.
 - [ ] IAM roles following least-privilege patterns
 - [ ] Resource tagging strategy
 - [ ] Multi-environment structure (dev, staging, prod)
-- [ ] Documentation: “How to deploy to AWS”
+- [ ] Infrastructure tests: Terraform validation (`terraform fmt`, `terraform validate`) + Terratest
+- [ ] Documentation: "How to deploy to AWS"
 
 This phase ensures the service is deployable to AWS in a reproducible way.
 
@@ -298,6 +149,7 @@ Goal: Production-quality workflow automation, quality gates, and security scanni
   - [ ] Push Docker image to ECR
   - [ ] Terraform plan/apply workflow
 - [ ] `pre-commit` hooks configured
+- [ ] Secure headers middleware
 - [ ] SAST scanning (Bandit or Semgrep)
 - [ ] Container scanning (Trivy)
 - [ ] IaC scanning (Checkov or tfsec)

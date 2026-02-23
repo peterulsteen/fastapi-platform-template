@@ -14,8 +14,11 @@ dependencies = [
   "alembic>=1.18.2",
   "asyncpg>=0.31.0",
   "fastapi[standard]>=0.123.9",
+  "pydantic>=2.12.5",
   "pydantic-settings>=2.8.1",
   "sqlalchemy>=2.0.46",
+  "starlette>=0.50.0",
+  "structlog>=25.5.0",
   "uvicorn>=0.38.0",
 ]
 
@@ -47,6 +50,8 @@ lint.select = [
 
 [tool.deptry.per_rule_ignores]
 DEP002 = [
+  "alembic", # invoked via CLI, not imported by app code
+  "asyncpg", # loaded by SQLAlchemy as the async Postgres driver at runtime
   "uvicorn", # used in prod image, but not imported directly
 ]
 

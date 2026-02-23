@@ -21,4 +21,5 @@ def test_info_has_expected_shape() -> None:
     response = client.get("/api/info")
     assert response.status_code == 200
     body = response.json()
-    assert set(body.keys()) == {"name", "version", "environment"}
+    assert set(body.keys()) == {"name", "version"}
+    assert "environment" not in body

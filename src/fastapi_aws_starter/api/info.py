@@ -13,8 +13,10 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 @router.get("/info")
 async def info(settings: SettingsDep) -> dict[str, str]:
-    return {
+    response: dict[str, str] = {
         "name": settings.app_name,
         "version": settings.app_version,
-        "environment": settings.environment,
     }
+    if settings.show_environment:
+        response["environment"] = settings.environment
+    return response
