@@ -1,5 +1,5 @@
 [project]
-name = "fastapi-aws-starter"
+name = "fastapi-ecs-reference"
 version = "0.1.0"
 description = "A production-ready FastAPI microservice deployed to AWS using Terraform + GitHub Actions."
 readme = "README.md"

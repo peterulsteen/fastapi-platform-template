@@ -1,200 +1,224 @@
-# fastapi-aws-starter
+# fastapi-ecs-reference
 
 <p align="center">
-  <img src="https://img.shields.io/badge/FastAPI-Production%20Ready-009485?style=for-the-badge&logo=fastapi" />
-  <img src="https://img.shields.io/badge/Python-3.14-blue?style=for-the-badge&logo=python" />
-  <img src="https://img.shields.io/badge/uv-Dependency%20Manager-000000?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Ruff-Lint%20%26%20Format-orange?style=for-the-badge&logo=ruff" />
-  <img src="https://img.shields.io/badge/Terraform-AWS%20IaC-844FBA?style=for-the-badge&logo=terraform" />
+  <img src="https://img.shields.io/badge/FastAPI-009485?style=for-the-badge&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/Python_3.14-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/AWS_ECS_Fargate-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" />
+  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" />
+  <img src="https://img.shields.io/badge/uv-000000?style=for-the-badge" />
 </p>
 
-A production-ready FastAPI microservice template designed for AWS workloads, emphasizing clarity, correctness, reproducibility, and modern Python developer experience. This project provides a batteries-included foundation for building high-quality cloud services — complete with tooling, infrastructure, observability, DevSecOps integrations, and a scalable architecture suitable for real-world deployments.
+A production-grade FastAPI service scaffold with everything needed to deploy confidently to AWS ECS Fargate. Clone it, configure it, and you have a real deployment. Designed to demonstrate modern platform engineering practices for a cloud-native Python service: async-first, security-shifted-left, fully observable, and automated from commit to production.
+
+---
+
+## What This Is
+
+This is an opinionated, batteries-included scaffold covering the full stack from local developer experience to AWS production deployment:
+
+- **Application layer:** Async FastAPI with SQLAlchemy 2.0 + asyncpg, structured JSON logging, Pydantic settings, consistent error envelopes
+- **Containerization:** Multi-stage Dockerfile with digest-pinned base images, non-root user, Gunicorn + Uvicorn workers, container health check
+- **Infrastructure:** Terraform modules for VPC, ECS Fargate cluster and service, ALB, ACM, CloudWatch, IAM (least-privilege), remote state via S3 + DynamoDB
+- **CI/CD:** GitHub Actions pipelines for test, build, and deploy — including blue/green deployment to ECS via CodeDeploy
+- **DevSecOps:** SAST (Bandit/Semgrep), container scanning (Trivy), IaC scanning (Checkov), secret detection, OPA policy enforcement, automated dependency updates (RenovateBot)
+- **Observability:** Structured logging, OpenTelemetry tracing, Prometheus metrics, CloudWatch integration
 
 ---
 
 ## Quickstart (local)
 
-Prereqs:
-
-- Python (per `pyproject.toml`)
-- `uv` installed
-- Optional: `just` installed
-
-Install dependencies:
+**Prerequisites:** Python 3.14, [`uv`](https://docs.astral.sh/uv/), [`just`](https://github.com/casey/just), Docker
 
 ```bash
+git clone https://github.com/peterulsteen/fastapi-ecs-reference
+cd fastapi-ecs-reference
 uv sync
-```
-
-Run the API:
-
-```bash
-uv run fastapi dev src/fastapi_aws_starter/main.py
-```
-
-Or, with `just`:
-
-```bash
 just dev
 ```
 
-Run tests:
+Run with Docker Compose (includes Postgres):
 
 ```bash
-just test
+docker compose up --build
 ```
 
-### Configuration
+Common commands via `just`:
 
-All configuration is via environment variables (12-factor), using the prefix `FASTAPI_AWS_STARTER_`.
+```bash
+just dev      # Run with autoreload
+just test     # Run pytest suite
+just lint     # Ruff lint
+just format   # Ruff format
+just check    # Lint + test combined
+```
 
-Common variables:
+Database migrations:
 
-- `FASTAPI_AWS_STARTER_APP_NAME` (default: `fastapi-aws-starter`)
-- `FASTAPI_AWS_STARTER_APP_VERSION` (default: `0.1.0`)
-- `FASTAPI_AWS_STARTER_ENVIRONMENT` (default: `dev`)
-- `FASTAPI_AWS_STARTER_LOG_LEVEL` (default: `INFO`)
-
-Local overrides are supported via `.env` / `.env.local`.
-
----
-
-## Project Phases
-
-This project will be developed in focused phases to ensure a clean, high-quality, and production-ready FastAPI starter template. Each phase builds on the previous to gradually introduce features without overwhelming complexity.
+```bash
+uv run alembic upgrade head
+uv run alembic revision --autogenerate -m "description"
+```
 
 ---
 
-### Phase 1 — Core Application & Developer Tooling (MVP)
+## Configuration
 
-Goal: A clean, running FastAPI service with high-quality structure, tests, and modern Python tooling. No Docker or AWS dependencies yet.
+All settings are environment variables using the prefix `FASTAPI_ECS_PLATFORM_` ([12-factor](https://12factor.net/config)). Local overrides via `.env` or `.env.local`.
 
-- [x] `src/` layout with `fastapi_aws_starter` package
-- [x] Application factory (`create_app()`)
-- [x] Lifespan hooks for startup/shutdown
-- [x] 12-factor configuration using `pydantic-settings`
-- [x] `GET /api/health` endpoint
-- [x] `GET /api/info` endpoint
-- [ ] Example CRUD resource (e.g. `/api/widgets`) with Pydantic schemas
-- [x] Standardized error handling
+| Variable | Default | Description |
+|---|---|---|
+| `FASTAPI_ECS_PLATFORM_APP_NAME` | `fastapi-ecs-reference` | Application name |
+| `FASTAPI_ECS_PLATFORM_ENVIRONMENT` | `dev` | Environment name |
+| `FASTAPI_ECS_PLATFORM_LOG_LEVEL` | `INFO` | Log level |
+| `FASTAPI_ECS_PLATFORM_DATABASE_URL` | _(optional)_ | Async Postgres URL |
+
+See `.env.example` for a complete reference.
+
+---
+
+## Architecture
+
+```
+src/fastapi_ecs_platform/
+├── main.py          # App factory (create_app), async lifespan
+├── settings.py      # Pydantic BaseSettings, env-prefixed config
+├── db.py            # Async SQLAlchemy engine + session factory
+├── models.py        # SQLAlchemy 2.0 declarative models
+├── logging.py       # structlog JSON logging setup
+└── api/
+    ├── errors.py    # Consistent error envelope handlers
+    ├── health.py    # GET /api/health
+    ├── info.py      # GET /api/info
+    └── widgets.py   # Example CRUD resource
+```
+
+Key design decisions:
+
+- **App factory pattern** enables clean testing without global state
+- **Async lifespan** manages DB engine and connectivity check on startup/shutdown
+- **Error envelopes** return `{"error": {"code": "...", "message": "..."}}` consistently across all error types
+- **Database is optional** — the app starts cleanly without `DATABASE_URL` set, which simplifies local development and CI
+
+---
+
+## Roadmap
+
+### Phase 1 — Core Application & Developer Tooling ✅
+
+A clean, running FastAPI service with strong local developer experience.
+
+- [x] `src/` layout with proper package structure
+- [x] App factory (`create_app()`) with async lifespan
+- [x] 12-factor configuration via `pydantic-settings`
+- [x] `GET /api/health` and `GET /api/info` endpoints
+- [x] Standardized error handling and response envelopes
+- [x] Structured JSON logging via `structlog`
+- [x] Unit tests for core endpoints
+- [x] `uv` for dependency management with lockfile
+- [x] `ruff` for lint and format (configured in `pyproject.toml`)
+- [x] `pytest` with async support via `anyio`
+- [x] `pre-commit` hooks: ruff, trailing whitespace, `pyproject-fmt`, `uv-lock` sync, `deptry`
+- [x] `Justfile` for common developer commands
+- [ ] Example CRUD resource (`/api/widgets`) with Pydantic schemas
 - [ ] CORS configuration
-- [x] Unit tests for core endpoints (`/`, `/api/health`, `/api/info`)
-- [ ] Unit tests for CRUD resource, configuration, and utilities
-- [ ] `uv` for dependency management + lockfile
-- [ ] `ruff` configured in `pyproject.toml`
-- [ ] `pytest` configured in `pyproject.toml`
-- [x] `Justfile` providing basic commands (`dev`, `test`, `lint`, `format`, `check`)
-- [x] README with overview and quickstart
-
-This completes the minimal version of the template suitable for local development.
+- [ ] Tests for CRUD resource and configuration
 
 ---
 
-### Phase 2 — Containerization & Local Environment
+### Phase 2 — Containerization 🔄
 
-Goal: Demonstrate how the service runs in containers and interacts with local dependencies like Postgres.
+Production-grade container setup with local Postgres integration.
 
-- [ ] Multi-stage Dockerfile (builder + runtime)
-- [ ] Base image pinned by digest
-- [ ] Gunicorn + Uvicorn workers
-- [ ] Container healthcheck hitting `/api/health`
-- [ ] Docker Compose environment:
-  - [ ] App container
-  - [ ] Postgres service
-  - [ ] Optional Redis container
-- [ ] `.env.example` for local configuration
-- [ ] Example DB integration (Postgres) with migrations (Alembic)
-- [ ] Optional: Nix or Devbox environment for reproducible local setup
-- [ ] Integration tests (API + database interaction)
-- [ ] End-to-end tests (app running via Docker Compose)
-
-This phase demonstrates local dev realism and production-like fidelity.
+- [x] Multi-stage Dockerfile (builder + runtime)
+- [x] Non-root user (`uid/gid 10001`)
+- [x] Dependency-layer caching (`COPY pyproject.toml uv.lock` before source)
+- [x] Docker Compose with app + Postgres (healthcheck, named volume)
+- [ ] Base images pinned by digest (coordinated with RenovateBot in Phase 4)
+- [ ] Gunicorn + Uvicorn workers in production CMD
+- [ ] `HEALTHCHECK` instruction in Dockerfile (hitting `/api/health`)
+- [ ] `.env.example` for local configuration reference
+- [ ] Async DB integration with Alembic migrations
+- [ ] Integration tests (API + database)
 
 ---
 
-### Phase 3 — AWS Infrastructure (Terraform + ECS Fargate)
+### Phase 3 — AWS Infrastructure (Terraform + ECS Fargate) 📋
 
-Goal: Provide a complete, production-grade AWS deployment path.
+Complete, deployable AWS infrastructure as Terraform modules. Multi-environment capable.
 
-- [ ] Terraform modules for:
-  - [ ] ECS cluster and Fargate service
-  - [ ] Task definition (CPU/memory/env vars/logging)
-  - [ ] CloudWatch log group
-  - [ ] ALB + target group + health checks
-  - [ ] Security groups
-  - [ ] Route53 DNS record
-- [ ] TLS via ACM (certificate ARN input or optional module)
-- [ ] Remote backend configuration (S3 + DynamoDB or Terraform Cloud)
-- [ ] IAM roles following least-privilege patterns
-- [ ] Resource tagging strategy
-- [ ] Multi-environment structure (dev, staging, prod)
-- [ ] Infrastructure tests: Terraform validation (`terraform fmt`, `terraform validate`) + Terratest
-- [ ] Documentation: "How to deploy to AWS"
-
-This phase ensures the service is deployable to AWS in a reproducible way.
+- [ ] Remote backend (S3 + DynamoDB state locking)
+- [ ] Terraform modules:
+  - [ ] VPC (public/private subnets, NAT gateway, flow logs)
+  - [ ] ECS cluster + Fargate service + task definition
+  - [ ] ALB + target group + health check
+  - [ ] ACM certificate (via DNS validation)
+  - [ ] CloudWatch log group + optional alarms
+  - [ ] ECR repository
+  - [ ] IAM roles — least-privilege task execution and task role
+  - [ ] Security groups — principle of least access
+- [ ] Resource tagging strategy (env, project, owner, managed-by)
+- [ ] Multi-environment structure (`envs/dev`, `envs/prod`)
+- [ ] `terraform fmt`, `terraform validate`, `tflint` passing cleanly
+- [ ] Deployment documentation
 
 ---
 
-### Phase 4 — CI/CD & DevSecOps
+### Phase 4 — CI/CD & DevSecOps 📋
 
-Goal: Production-quality workflow automation, quality gates, and security scanning.
+Automated pipelines from commit to production, with security gates shifted left.
 
-- [ ] GitHub Actions CI:
+- [ ] GitHub Actions — CI pipeline:
   - [ ] Install dependencies with `uv`
-  - [ ] Run linting and formatting checks
-  - [ ] Run unit and integration tests
-  - [ ] Build Docker image
-- [ ] GitHub Actions CD (optional):
-  - [ ] Authenticate to AWS via OIDC
-  - [ ] Push Docker image to ECR
-  - [ ] Terraform plan/apply workflow
-- [ ] `pre-commit` hooks configured
-- [ ] Secure headers middleware
-- [ ] SAST scanning (Bandit or Semgrep)
-- [ ] Container scanning (Trivy)
-- [ ] IaC scanning (Checkov or tfsec)
-- [ ] RenovateBot configuration
+  - [ ] Lint and format checks (`ruff`)
+  - [ ] Unit and integration tests
+  - [ ] Docker build and push to ECR (on merge to `main`)
+- [ ] GitHub Actions — CD pipeline:
+  - [ ] AWS authentication via OIDC (no long-lived credentials)
+  - [ ] `terraform plan` on PRs, `terraform apply` on merge
+  - [ ] Blue/green deployment to ECS via CodeDeploy
+- [ ] Security scanning:
+  - [ ] SAST: Bandit or Semgrep
+  - [ ] Container scanning: Trivy
+  - [ ] IaC scanning: Checkov + tfsec
+  - [ ] Secret detection: `detect-secrets` or `gitleaks`
+  - [ ] OPA policy enforcement for Terraform
+- [ ] RenovateBot — automated dependency updates (Python, Docker digest pins, Terraform providers/modules, GitHub Actions)
 
-This phase introduces professional-grade continuous integration and security tooling.
-
----
-
-### Phase 5 — Observability & Optional Enhancements
-
-Goal: Add “batteries included” features that make this template production-ready and competitive with industry best practices.
-
-- [ ] Structured JSON logging with context (request ID, trace ID)
-- [ ] Metrics:
-  - [ ] Request count and latency
-  - [ ] Prometheus or OTEL metric pipeline
-- [ ] Tracing:
-  - [ ] OpenTelemetry FastAPI instrumentation
-  - [ ] OTLP exporter configuration
-  - [ ] Optional AWS X-Ray integration via OTEL collector sidecar
-- [ ] CloudWatch integration for logs and optional alarms
-- [ ] Optional app enhancements:
-  - [ ] Redis cache example
-  - [ ] Celery worker example
-  - [ ] WebSocket endpoint example
-  - [ ] Authentication example (JWT/OAuth2)
-- [ ] Template generation tools (Cookiecutter/Copier)
-
-This phase is where the project becomes a full-featured, production-strength FastAPI + AWS template.
+> **Note:** Digest-pinned base images (Phase 2) and RenovateBot (this phase) are designed to work together. RenovateBot opens automated PRs to update pinned digests when new base images are released, giving you reproducibility without manual maintenance overhead.
 
 ---
 
-### Phase 6 — Polishing and Documentation
+### Phase 5 — Observability 📋
 
-Goal: Make the project fully presentable and easy to adopt.
+Production-grade visibility into the running service.
 
-- [ ] Final README pass:
-  - [ ] Overview
-  - [ ] Architecture diagram
-  - [ ] Local quickstart
-  - [ ] AWS deployment instructions
-  - [ ] Tooling overview
-  - [ ] Production-readiness checklist
-- [ ] Example outputs (logs, metrics, traces)
-- [ ] Optional video walkthrough or GIFs
+- [ ] OpenTelemetry instrumentation (FastAPI auto-instrumentation)
+- [ ] OTLP exporter configuration
+- [ ] AWS X-Ray integration via OTEL collector sidecar on ECS
+- [ ] Request ID propagation (middleware → structured logs → traces)
+- [ ] Prometheus metrics endpoint (`/metrics`)
+- [ ] CloudWatch Embedded Metrics Format (EMF) for custom metrics
+- [ ] Grafana dashboard examples
+- [ ] Runbook template
 
-This phase ensures the project is polished and ready for public consumption.
+---
+
+## Tooling Decisions
+
+| Tool | Purpose | Why |
+|---|---|---|
+| `uv` | Package management | Fastest resolver available; reproducible lockfile; replaces pip + venv |
+| `ruff` | Lint + format | Single tool replacing flake8, isort, black; significantly faster |
+| `structlog` | Logging | Structured JSON logs with context binding; production-grade from day one |
+| `pydantic-settings` | Configuration | Type-safe settings with env var support; integrates naturally with FastAPI |
+| `anyio` | Async test runtime | Cleaner async test support than asyncio directly |
+| `deptry` | Dependency hygiene | Catches unused, missing, and transitive dependency issues |
+| `just` | Task runner | Simpler than Makefile; self-documenting commands |
+| `pre-commit` | Git hooks | Enforces standards at commit time, not in CI |
+| RenovateBot | Dependency updates | Automated PRs for all dependency types including Docker digest pins |
+
+---
+
+## License
+
+MIT

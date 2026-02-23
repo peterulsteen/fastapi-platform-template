@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from fastapi_aws_starter.main import app
+from fastapi_ecs_reference.main import app
 
 client = TestClient(app)
 

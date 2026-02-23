@@ -7,7 +7,6 @@ import structlog
 
 
 def configure_logging(*, level: str) -> None:
-    # Configure stdlib root logger first — structlog wraps these via LoggerFactory.
     root = logging.getLogger()
     root.handlers.clear()
     root.setLevel(level.upper())

@@ -4,7 +4,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      FASTAPI_AWS_STARTER_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
+      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
     depends_on:
       db:
         condition: service_healthy
@@ -20,7 +20,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d postgres" ]
       interval: 2s
       timeout: 3s
       retries: 20

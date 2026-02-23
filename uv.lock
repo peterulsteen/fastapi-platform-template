@@ -188,7 +188,7 @@ standard = [
 ]
 
 [[package]]
-name = "fastapi-aws-starter"
+name = "fastapi-ecs-reference"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

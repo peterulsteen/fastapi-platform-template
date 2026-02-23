@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 sys.path.insert(0, str(SRC))
 
-from fastapi_aws_starter.models import Base  # noqa: E402
-from fastapi_aws_starter.settings import get_settings  # noqa: E402
+from fastapi_ecs_reference.models import Base  # noqa: E402
+from fastapi_ecs_reference.settings import get_settings  # noqa: E402
 
 target_metadata = Base.metadata
 
@@ -50,7 +50,7 @@ def run_migrations_offline() -> None:
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError(
-            "FASTAPI_AWS_STARTER_DATABASE_URL must be set (or .env/.env.local) to run migrations."
+            "FASTAPI_ECS_REFERENCE_DATABASE_URL must be set (or .env/.env.local) to run migrations."
         )
     url = settings.database_url
     context.configure(
@@ -81,7 +81,7 @@ async def run_migrations_online() -> None:
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError(
-            "FASTAPI_AWS_STARTER_DATABASE_URL must be set (or .env/.env.local) to run migrations."
+            "FASTAPI_ECS_REFERENCE_DATABASE_URL must be set (or .env/.env.local) to run migrations."
         )
 
     config.set_main_option("sqlalchemy.url", settings.database_url)

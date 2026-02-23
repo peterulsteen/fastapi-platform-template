@@ -37,4 +37,4 @@ COPY --from=builder /app/src /app/src
 USER app
 EXPOSE 8000
 
-CMD ["uvicorn", "fastapi_aws_starter.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "fastapi_ecs_reference.main:app", "--host", "0.0.0.0", "--port", "8000"]

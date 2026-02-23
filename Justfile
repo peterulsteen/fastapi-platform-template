@@ -2,7 +2,7 @@ set shell := ["bash", "-uc"]
 
 # Run the API locally with autoreload.
 dev:
-    uv run fastapi dev src/fastapi_aws_starter/main.py
+    uv run fastapi dev src/fastapi_ecs_reference/main.py
 
 test:
     uv run pytest
@@ -17,4 +17,3 @@ format:
     uv run ruff format .
 
 check: lint test
-
