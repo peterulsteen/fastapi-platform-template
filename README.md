@@ -136,8 +136,8 @@ Production-grade container setup with local Postgres integration.
 - [ ] Base images pinned by digest (coordinated with RenovateBot in Phase 4)
 - [ ] Gunicorn + Uvicorn workers in production CMD
 - [ ] `HEALTHCHECK` instruction in Dockerfile (hitting `/api/health`)
-- [ ] `.env.example` for local configuration reference
-- [ ] Async DB integration with Alembic migrations
+- [x] `.env.example` for local configuration reference
+- [x] Async DB integration with Alembic migrations
 - [ ] Integration tests (API + database)
 
 ---
