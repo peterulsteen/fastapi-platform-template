@@ -1,0 +1,69 @@
+[project]
+name = "fastapi-ecs-reference"
+version = "0.1.0"
+description = "A production-ready FastAPI microservice deployed to AWS using Terraform + GitHub Actions."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [ { name = "Peter Ulsteen", email = "peter@peterulsteen.com" } ]
+requires-python = ">=3.14"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+  "alembic>=1.18.2",
+  "asyncpg>=0.31.0",
+  "fastapi[standard]>=0.123.9",
+  "gunicorn>=23.0.0",
+  "pydantic>=2.12.5",
+  "pydantic-settings>=2.8.1",
+  "sqlalchemy>=2.0.46",
+  "starlette>=0.50.0",
+  "structlog>=25.5.0",
+  "uvicorn>=0.38.0",
+]
+
+[dependency-groups]
+dev = [
+  "aiosqlite>=0.20.0",
+  "anyio>=4.0.0",
+  "deptry>=0.24.0",
+  "httpx>=0.28.1",
+  "pre-commit>=4.5",
+  "pytest>=9.0.1",
+  "ruff>=0.14.8",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+format.indent-style = "space"
+format.quote-style = "double"
+format.line-ending = "lf"
+format.docstring-code-format = true
+# B: bugbear, E/F: pycodestyle/pyflakes, I: isort, UP: pyupgrade
+lint.select = [
+  "B",  # bugbear
+  "E",  # pycodestyle
+  "F",  # pyflakes
+  "I",  # isort
+  "UP", # pyupgrade
+]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = [
+  "alembic",  # invoked via CLI, not imported by app code
+  "asyncpg",  # loaded by SQLAlchemy as the async Postgres driver at runtime
+  "gunicorn", # used as the prod process manager, not imported directly
+  "uvicorn",  # used in prod image, but not imported directly
+]
+
+[tool.pyproject-fmt]
+column_width = 80
+indent = 2
+keep_full_version = true
+
+[tool.pytest.ini_options]
+testpaths = [ "tests" ]
+pythonpath = [ "src" ]
