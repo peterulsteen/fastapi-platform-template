@@ -10,7 +10,7 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:17
+    image: postgres:17@sha256:f6ba4a3c3de6ae0f361a8b628d452c14295dc4d076ceb193b8c46fb0a2273e46
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

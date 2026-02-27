@@ -68,8 +68,10 @@ All settings are environment variables using the prefix `FASTAPI_ECS_REFERENCE_`
 | Variable | Default | Description |
 |---|---|---|
 | `FASTAPI_ECS_REFERENCE_APP_NAME` | `fastapi-ecs-reference` | Application name |
+| `FASTAPI_ECS_REFERENCE_APP_VERSION` | `0.1.0` | Version string — override with a git tag in CI/CD |
 | `FASTAPI_ECS_REFERENCE_ENVIRONMENT` | `dev` | Environment name |
 | `FASTAPI_ECS_REFERENCE_LOG_LEVEL` | `INFO` | Log level |
+| `FASTAPI_ECS_REFERENCE_SHOW_ENVIRONMENT` | `false` | Include `environment` field in `/api/info` response |
 | `FASTAPI_ECS_REFERENCE_CORS_ORIGINS` | `["*"]` | CORS allowed origins — **restrict in production** |
 | `FASTAPI_ECS_REFERENCE_DATABASE_URL` | _(optional)_ | Async Postgres URL |
 
