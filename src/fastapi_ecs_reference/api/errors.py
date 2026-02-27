@@ -19,6 +19,10 @@ def install_error_handlers(app: FastAPI) -> None:
             path=request.url.path,
             details=exc.errors(),
         )
+        # exc.errors() exposes Pydantic's raw field-level detail (paths, types,
+        # validator names). This is intentional for an internal API where full
+        # error context aids debugging. If this API is ever public-facing,
+        # strip or sanitise exc.errors() to avoid leaking implementation details.
         return JSONResponse(
             status_code=422,
             content={
@@ -40,6 +44,8 @@ def install_error_handlers(app: FastAPI) -> None:
         )
         # Keep a stable envelope across all error responses.
         # `details` is optional and omitted when not present.
+        # TODO: map status codes to specific error codes (e.g. "not_found", "forbidden")
+        # so clients can branch programmatically without inspecting the HTTP status.
         payload = {"error": {"code": "http_error", "message": exc.detail}}
         return JSONResponse(status_code=exc.status_code, content=payload)
 

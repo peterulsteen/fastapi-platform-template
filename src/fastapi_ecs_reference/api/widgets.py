@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import select
+
+from fastapi_ecs_reference.api.deps import DBSession
+from fastapi_ecs_reference.api.schemas import WidgetCreate, WidgetResponse
+from fastapi_ecs_reference.models import Widget
+
+router = APIRouter(prefix="/widgets", tags=["widgets"])
+
+
+@router.get("", response_model=list[WidgetResponse])
+async def list_widgets(session: DBSession) -> list[Widget]:
+    result = await session.execute(select(Widget))
+    return list(result.scalars().all())
+
+
+@router.post("", response_model=WidgetResponse, status_code=201)
+async def create_widget(body: WidgetCreate, session: DBSession) -> Widget:
+    widget = Widget(name=body.name)
+    session.add(widget)
+    await session.commit()
+    await session.refresh(widget)
+    return widget
+
+
+@router.get("/{widget_id}", response_model=WidgetResponse)
+async def get_widget(widget_id: int, session: DBSession) -> Widget:
+    widget = await session.get(Widget, widget_id)
+    if widget is None:
+        raise HTTPException(status_code=404, detail="Widget not found")
+    return widget
+
+
+@router.delete("/{widget_id}", status_code=204)
+async def delete_widget(widget_id: int, session: DBSession) -> None:
+    widget = await session.get(Widget, widget_id)
+    if widget is None:
+        raise HTTPException(status_code=404, detail="Widget not found")
+    await session.delete(widget)
+    await session.commit()

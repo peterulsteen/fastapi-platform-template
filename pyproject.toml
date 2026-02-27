@@ -14,6 +14,7 @@ dependencies = [
   "alembic>=1.18.2",
   "asyncpg>=0.31.0",
   "fastapi[standard]>=0.123.9",
+  "gunicorn>=23.0.0",
   "pydantic>=2.12.5",
   "pydantic-settings>=2.8.1",
   "sqlalchemy>=2.0.46",
@@ -24,6 +25,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "aiosqlite>=0.20.0",
+  "anyio>=4.0.0",
   "deptry>=0.24.0",
   "httpx>=0.28.1",
   "pre-commit>=4.5",
@@ -50,9 +53,10 @@ lint.select = [
 
 [tool.deptry.per_rule_ignores]
 DEP002 = [
-  "alembic", # invoked via CLI, not imported by app code
-  "asyncpg", # loaded by SQLAlchemy as the async Postgres driver at runtime
-  "uvicorn", # used in prod image, but not imported directly
+  "alembic",  # invoked via CLI, not imported by app code
+  "asyncpg",  # loaded by SQLAlchemy as the async Postgres driver at runtime
+  "gunicorn", # used as the prod process manager, not imported directly
+  "uvicorn",  # used in prod image, but not imported directly
 ]
 
 [tool.pyproject-fmt]

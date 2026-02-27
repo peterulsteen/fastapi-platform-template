@@ -63,14 +63,15 @@ uv run alembic revision --autogenerate -m "description"
 
 ## Configuration
 
-All settings are environment variables using the prefix `FASTAPI_ECS_PLATFORM_` ([12-factor](https://12factor.net/config)). Local overrides via `.env` or `.env.local`.
+All settings are environment variables using the prefix `FASTAPI_ECS_REFERENCE_` ([12-factor](https://12factor.net/config)). Local overrides via `.env` or `.env.local`.
 
 | Variable | Default | Description |
 |---|---|---|
-| `FASTAPI_ECS_PLATFORM_APP_NAME` | `fastapi-ecs-reference` | Application name |
-| `FASTAPI_ECS_PLATFORM_ENVIRONMENT` | `dev` | Environment name |
-| `FASTAPI_ECS_PLATFORM_LOG_LEVEL` | `INFO` | Log level |
-| `FASTAPI_ECS_PLATFORM_DATABASE_URL` | _(optional)_ | Async Postgres URL |
+| `FASTAPI_ECS_REFERENCE_APP_NAME` | `fastapi-ecs-reference` | Application name |
+| `FASTAPI_ECS_REFERENCE_ENVIRONMENT` | `dev` | Environment name |
+| `FASTAPI_ECS_REFERENCE_LOG_LEVEL` | `INFO` | Log level |
+| `FASTAPI_ECS_REFERENCE_CORS_ORIGINS` | `["*"]` | CORS allowed origins — **restrict in production** |
+| `FASTAPI_ECS_REFERENCE_DATABASE_URL` | _(optional)_ | Async Postgres URL |
 
 See `.env.example` for a complete reference.
 
@@ -79,17 +80,19 @@ See `.env.example` for a complete reference.
 ## Architecture
 
 ```
-src/fastapi_ecs_platform/
+src/fastapi_ecs_reference/
 ├── main.py          # App factory (create_app), async lifespan
 ├── settings.py      # Pydantic BaseSettings, env-prefixed config
 ├── db.py            # Async SQLAlchemy engine + session factory
 ├── models.py        # SQLAlchemy 2.0 declarative models
 ├── logging.py       # structlog JSON logging setup
 └── api/
+    ├── deps.py      # Shared FastAPI dependencies (get_session)
     ├── errors.py    # Consistent error envelope handlers
     ├── health.py    # GET /api/health
     ├── info.py      # GET /api/info
-    └── widgets.py   # Example CRUD resource
+    ├── schemas.py   # Pydantic request/response schemas
+    └── widgets.py   # GET|POST /api/widgets, GET|DELETE /api/widgets/{id}
 ```
 
 Key design decisions:
@@ -103,7 +106,7 @@ Key design decisions:
 
 ## Roadmap
 
-### Phase 1 — Core Application & Developer Tooling ✅
+### Phase 1 — Core Application & Developer Tooling 🔄
 
 A clean, running FastAPI service with strong local developer experience.
 
@@ -119,9 +122,12 @@ A clean, running FastAPI service with strong local developer experience.
 - [x] `pytest` with async support via `anyio`
 - [x] `pre-commit` hooks: ruff, trailing whitespace, `pyproject-fmt`, `uv-lock` sync, `deptry`
 - [x] `Justfile` for common developer commands
-- [ ] Example CRUD resource (`/api/widgets`) with Pydantic schemas
-- [ ] CORS configuration
-- [ ] Tests for CRUD resource and configuration
+- [x] Example CRUD resource (`/api/widgets`) with Pydantic schemas
+- [x] CORS configuration
+- [x] Tests for CRUD resource and configuration
+- [ ] `PATCH /api/widgets/{id}` update endpoint
+- [ ] Pagination on `GET /api/widgets`
+- [ ] Static type checking (`mypy` or `pyright`) in pre-commit and CI
 
 ---
 
@@ -131,11 +137,11 @@ Production-grade container setup with local Postgres integration.
 
 - [x] Multi-stage Dockerfile (builder + runtime)
 - [x] Non-root user (`uid/gid 10001`)
-- [x] Dependency-layer caching (`COPY pyproject.toml uv.lock` before source)
+- [x] Dependency-layer caching (bind-mounted lockfiles + BuildKit cache mount)
 - [x] Docker Compose with app + Postgres (healthcheck, named volume)
-- [ ] Base images pinned by digest (coordinated with RenovateBot in Phase 4)
-- [ ] Gunicorn + Uvicorn workers in production CMD
-- [ ] `HEALTHCHECK` instruction in Dockerfile (hitting `/api/health`)
+- [x] Base images pinned by digest (coordinated with RenovateBot in Phase 4)
+- [x] Gunicorn + Uvicorn workers in production CMD
+- [x] `HEALTHCHECK` instruction in Dockerfile (hitting `/api/health`)
 - [x] `.env.example` for local configuration reference
 - [x] Async DB integration with Alembic migrations
 - [ ] Integration tests (API + database)
