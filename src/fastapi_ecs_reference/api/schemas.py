@@ -12,9 +12,20 @@ class WidgetCreate(BaseModel):
     name: WidgetName
 
 
+class WidgetUpdate(BaseModel):
+    name: WidgetName
+
+
 class WidgetResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
     created_at: datetime
+
+
+class WidgetListResponse(BaseModel):
+    items: list[WidgetResponse]
+    total: int
+    offset: int
+    limit: int

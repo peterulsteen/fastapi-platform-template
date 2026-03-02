@@ -16,4 +16,7 @@ fix:
 format:
     uv run ruff format .
 
-check: lint test
+typecheck:
+    uv run pyright src/
+
+check: lint typecheck test

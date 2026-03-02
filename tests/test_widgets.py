@@ -60,8 +60,23 @@ async def test_list_widgets_returns_seeded_widget(client: AsyncClient) -> None:
     response = await client.get("/api/widgets")
     assert response.status_code == 200
     body = response.json()
-    assert isinstance(body, list)
-    assert any(w["name"] == "Sprocket" for w in body)
+    assert "items" in body
+    assert "total" in body
+    assert any(w["name"] == "Sprocket" for w in body["items"])
+
+
+@pytest.mark.anyio
+async def test_list_widgets_pagination(client: AsyncClient) -> None:
+    for name in ["Alpha", "Beta", "Gamma"]:
+        await client.post("/api/widgets", json={"name": name})
+
+    response = await client.get("/api/widgets?limit=2&offset=0")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == 3
+    assert len(body["items"]) == 2
+    assert body["offset"] == 0
+    assert body["limit"] == 2
 
 
 @pytest.mark.anyio
@@ -101,3 +116,29 @@ async def test_delete_widget_not_found(client: AsyncClient) -> None:
     assert response.status_code == 404
     body = response.json()
     assert body["error"]["code"] == "http_error"
+
+
+@pytest.mark.anyio
+async def test_update_widget_returns_200(client: AsyncClient) -> None:
+    created = await client.post("/api/widgets", json={"name": "Original"})
+    widget_id = created.json()["id"]
+
+    response = await client.patch(f"/api/widgets/{widget_id}", json={"name": "Updated"})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Updated"
+
+
+@pytest.mark.anyio
+async def test_update_widget_not_found(client: AsyncClient) -> None:
+    response = await client.patch("/api/widgets/99999", json={"name": "Ghost"})
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "http_error"
+
+
+@pytest.mark.anyio
+async def test_update_widget_empty_name_is_rejected(client: AsyncClient) -> None:
+    created = await client.post("/api/widgets", json={"name": "Valid"})
+    widget_id = created.json()["id"]
+
+    response = await client.patch(f"/api/widgets/{widget_id}", json={"name": ""})
+    assert response.status_code == 422

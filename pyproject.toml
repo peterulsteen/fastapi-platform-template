@@ -30,6 +30,7 @@ dev = [
   "deptry>=0.24.0",
   "httpx>=0.28.1",
   "pre-commit>=4.5",
+  "pyright>=1.1.408",
   "pytest>=9.0.1",
   "ruff>=0.14.8",
 ]
@@ -67,3 +68,9 @@ keep_full_version = true
 [tool.pytest.ini_options]
 testpaths = [ "tests" ]
 pythonpath = [ "src" ]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"

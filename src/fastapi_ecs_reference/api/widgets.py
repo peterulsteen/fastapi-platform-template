@@ -1,19 +1,38 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import func, select
 
 from fastapi_ecs_reference.api.deps import DBSession
-from fastapi_ecs_reference.api.schemas import WidgetCreate, WidgetResponse
+from fastapi_ecs_reference.api.schemas import (
+    WidgetCreate,
+    WidgetListResponse,
+    WidgetResponse,
+    WidgetUpdate,
+)
 from fastapi_ecs_reference.models import Widget
 
 router = APIRouter(prefix="/widgets", tags=["widgets"])
 
 
-@router.get("", response_model=list[WidgetResponse])
-async def list_widgets(session: DBSession) -> list[Widget]:
-    result = await session.execute(select(Widget))
-    return list(result.scalars().all())
+@router.get("", response_model=WidgetListResponse)
+async def list_widgets(
+    session: DBSession,
+    offset: int = 0,
+    limit: int = Query(default=20, le=100),
+) -> WidgetListResponse:
+    total_result = await session.execute(select(func.count()).select_from(Widget))
+    total = total_result.scalar_one()
+
+    rows = await session.execute(select(Widget).offset(offset).limit(limit))
+    items = list(rows.scalars().all())
+
+    return WidgetListResponse(
+        items=[WidgetResponse.model_validate(w) for w in items],
+        total=total,
+        offset=offset,
+        limit=limit,
+    )
 
 
 @router.post("", response_model=WidgetResponse, status_code=201)
@@ -30,6 +49,17 @@ async def get_widget(widget_id: int, session: DBSession) -> Widget:
     widget = await session.get(Widget, widget_id)
     if widget is None:
         raise HTTPException(status_code=404, detail="Widget not found")
+    return widget
+
+
+@router.patch("/{widget_id}", response_model=WidgetResponse)
+async def update_widget(widget_id: int, body: WidgetUpdate, session: DBSession) -> Widget:
+    widget = await session.get(Widget, widget_id)
+    if widget is None:
+        raise HTTPException(status_code=404, detail="Widget not found")
+    widget.name = body.name
+    await session.commit()
+    await session.refresh(widget)
     return widget
 
 
