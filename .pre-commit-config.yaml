@@ -44,3 +44,10 @@ repos:
         language: system
         pass_filenames: false
         args: ["src"]
+      # Static type checking
+      - id: pyright
+        name: pyright
+        entry: uv run pyright src/
+        language: system
+        pass_filenames: false
+        types: [python]

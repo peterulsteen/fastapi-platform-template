@@ -1,4 +1,13 @@
 services:
+  migrate:
+    build: .
+    command: alembic upgrade head
+    environment:
+      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
     ports:
@@ -8,6 +17,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17@sha256:f6ba4a3c3de6ae0f361a8b628d452c14295dc4d076ceb193b8c46fb0a2273e46

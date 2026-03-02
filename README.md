@@ -108,7 +108,7 @@ Key design decisions:
 
 ## Roadmap
 
-### Phase 1 — Core Application & Developer Tooling 🔄
+### Phase 1 — Core Application & Developer Tooling ✅
 
 A clean, running FastAPI service with strong local developer experience.
 
@@ -122,14 +122,14 @@ A clean, running FastAPI service with strong local developer experience.
 - [x] `uv` for dependency management with lockfile
 - [x] `ruff` for lint and format (configured in `pyproject.toml`)
 - [x] `pytest` with async support via `anyio`
-- [x] `pre-commit` hooks: ruff, trailing whitespace, `pyproject-fmt`, `uv-lock` sync, `deptry`
+- [x] `pre-commit` hooks: ruff, trailing whitespace, `pyproject-fmt`, `uv-lock` sync, `deptry`, `pyright`
 - [x] `Justfile` for common developer commands
 - [x] Example CRUD resource (`/api/widgets`) with Pydantic schemas
 - [x] CORS configuration
 - [x] Tests for CRUD resource and configuration
-- [ ] `PATCH /api/widgets/{id}` update endpoint
-- [ ] Pagination on `GET /api/widgets`
-- [ ] Static type checking (`mypy` or `pyright`) in pre-commit and CI
+- [x] `PATCH /api/widgets/{id}` update endpoint
+- [x] Pagination on `GET /api/widgets`
+- [x] Static type checking (`pyright`) in pre-commit and `just check`
 
 ---
 
