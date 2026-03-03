@@ -20,3 +20,17 @@ typecheck:
     uv run pyright src/
 
 check: lint typecheck test
+
+# Run integration tests against a real Postgres instance.
+# Start Postgres first with: just postgres-up
+integration-test:
+    FASTAPI_ECS_REFERENCE_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/test \
+        uv run pytest tests/test_widgets_integration.py -v
+
+# Start only the Postgres service (needed for integration tests and local DB work).
+postgres-up:
+    docker compose --env-file .env.shared up -d postgres
+
+# Start the full stack (app + migrations + Postgres).
+compose-up:
+    docker compose --env-file .env.shared up --build

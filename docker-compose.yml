@@ -3,9 +3,9 @@ services:
     build: .
     command: alembic upgrade head
     environment:
-      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
+      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
 
   api:
@@ -13,15 +13,18 @@ services:
     ports:
       - "8000:8000"
     environment:
-      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@db:5432/postgres"
+      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
 
-  db:
-    image: postgres:17@sha256:f6ba4a3c3de6ae0f361a8b628d452c14295dc4d076ceb193b8c46fb0a2273e46
+  # Postgres version is defined in .env.shared — update there to change it everywhere including CI.
+  # Pass --env-file .env.shared to docker compose (or use the Justfile targets) so the
+  # variable is substituted correctly. The fallback keeps the file valid in bare docker compose calls.
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-16}-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

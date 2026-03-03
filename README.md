@@ -133,7 +133,7 @@ A clean, running FastAPI service with strong local developer experience.
 
 ---
 
-### Phase 2 — Containerization 🔄
+### Phase 2 — Containerization ✅
 
 Production-grade container setup with local Postgres integration.
 
@@ -146,7 +146,11 @@ Production-grade container setup with local Postgres integration.
 - [x] `HEALTHCHECK` instruction in Dockerfile (hitting `/api/health`)
 - [x] `.env.example` for local configuration reference
 - [x] Async DB integration with Alembic migrations
-- [ ] Integration tests (API + database)
+- [x] Integration tests (API + database)
+  - Local prerequisite: Postgres must be running. Start it with: `just postgres-up`
+  - Then run: `just integration-test`
+  - CI: integration tests will run in GitHub Actions via a Postgres service container (wired up in Phase 4)
+  - Postgres version is defined once in `.env.shared` and referenced by `docker-compose.yml` and CI — update it there to change it everywhere.
 
 ---
 
