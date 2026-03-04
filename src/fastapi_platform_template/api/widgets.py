@@ -55,7 +55,7 @@ async def get_widget(widget_id: int, session: DBSession) -> Widget:
 @router.patch("/{widget_id}", response_model=WidgetResponse)
 async def update_widget(widget_id: int, body: WidgetUpdate, session: DBSession) -> Widget:
     if not body.model_fields_set:
-        raise HTTPException(status_code=422, detail="No fields to update")
+        raise HTTPException(status_code=400, detail="No fields to update")
     widget = await session.get(Widget, widget_id)
     if widget is None:
         raise HTTPException(status_code=404, detail="Widget not found")
