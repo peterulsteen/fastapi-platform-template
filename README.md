@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/uv-000000?style=for-the-badge" />
 </p>
 
-A production-grade, cloud-native FastAPI service template. The artifact is a container image that runs anywhere — ECS, Kubernetes, Cloud Run, or locally. Designed for platform and SRE teams who want a reference implementation that reflects real engineering standards: async-first, fully observable via OpenTelemetry, security-shifted-left, and automated from commit to published image.
+A production-grade, cloud-native FastAPI service template. The artifact is a container image that runs anywhere -- ECS, Kubernetes, Cloud Run, or locally. Designed for platform and SRE teams who want a reference implementation that reflects real engineering standards: async-first, fully observable via OpenTelemetry, security-shifted-left, and automated from commit to published image.
 
 ---
 
@@ -30,13 +30,13 @@ Then delete this section from the README and you're off.
 
 ## What This Is
 
-An opinionated, batteries-included scaffold for a cloud-native Python service. The primary output is a container image — where you deploy it is up to you.
+An opinionated, batteries-included scaffold for a cloud-native Python service. The primary output is a container image -- where you deploy it is up to you.
 
 - **Application layer:** Async FastAPI with SQLAlchemy 2.0 + asyncpg, structured JSON logging via structlog, Pydantic settings, consistent error envelopes, full CRUD with pagination
 - **Observability:** OpenTelemetry auto-instrumentation (traces + metrics), OTLP export via environment variables, Prometheus metrics endpoint, structured JSON logs with trace ID propagation
-- **Probes:** `/healthz` (liveness) and `/readyz` (readiness, checks DB connectivity) — Kubernetes-native naming convention
+- **Probes:** `/healthz` (liveness) and `/readyz` (readiness, checks DB connectivity) -- Kubernetes-native naming convention
 - **Containerization:** Multi-stage Dockerfile with digest-pinned base images, non-root user, Gunicorn + Uvicorn workers, `HEALTHCHECK` instruction
-- **CI/CD:** GitHub Actions — lint, typecheck, unit tests, integration tests, security scanning, and automated image publish to GHCR on every merge to `main`
+- **CI/CD:** GitHub Actions -- lint, typecheck, unit tests, integration tests, security scanning, and automated image publish to GHCR on every merge to `main`
 - **DevSecOps:** SAST (Bandit), container scanning (Trivy), IaC scanning (Checkov), secret detection (Gitleaks), automated dependency updates (RenovateBot)
 - **Developer experience:** `uv` for dependency management, `ruff` for lint and format, `pyright` for static type checking, `pre-commit` hooks, `just` task runner
 
@@ -64,7 +64,7 @@ Common commands via `just`:
 ```bash
 just dev               # Run with autoreload
 just test              # Run unit tests
-just integration-test  # Run integration tests (requires Postgres — see below)
+just integration-test  # Run integration tests (requires Postgres -- see below)
 just lint              # Ruff lint
 just format            # Ruff format
 just typecheck         # Pyright static type check
@@ -87,15 +87,15 @@ All settings are environment variables using the prefix `FASTAPI_PLATFORM_TEMPLA
 | Variable | Default | Description |
 |---|---|---|
 | `FASTAPI_PLATFORM_TEMPLATE_APP_NAME` | `fastapi-platform-template` | Application name |
-| `FASTAPI_PLATFORM_TEMPLATE_APP_VERSION` | `0.1.0` | Version string — override with a git tag in CI/CD |
+| `FASTAPI_PLATFORM_TEMPLATE_APP_VERSION` | `0.1.0` | Version string -- override with a git tag in CI/CD |
 | `FASTAPI_PLATFORM_TEMPLATE_ENVIRONMENT` | `dev` | Environment name |
 | `FASTAPI_PLATFORM_TEMPLATE_LOG_LEVEL` | `INFO` | Log level |
 | `FASTAPI_PLATFORM_TEMPLATE_SHOW_ENVIRONMENT` | `false` | Include `environment` field in `/api/info` response |
-| `FASTAPI_PLATFORM_TEMPLATE_CORS_ORIGINS` | `["*"]` | CORS allowed origins — **restrict in production** |
+| `FASTAPI_PLATFORM_TEMPLATE_CORS_ORIGINS` | `["*"]` | CORS allowed origins -- **restrict in production** |
 | `FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL` | _(optional)_ | Async Postgres URL |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | _(optional)_ | OTLP collector endpoint (e.g. `http://localhost:4317`) |
 | `OTEL_SERVICE_NAME` | `fastapi-platform-template` | Service name reported to your observability backend |
-| `OTEL_TRACES_EXPORTER` | `otlp` | Trace exporter — set to `none` to disable |
+| `OTEL_TRACES_EXPORTER` | `otlp` | Trace exporter -- set to `none` to disable |
 | `OTEL_METRICS_EXPORTER` | `otlp` | Metrics exporter -- set to `none` to disable |
 | `OTEL_INSECURE` | `false` | Disable TLS for OTLP gRPC -- set to `true` for local collectors |
 
@@ -116,7 +116,7 @@ src/fastapi_platform_template/
     ├── deps.py      # Shared FastAPI dependencies (get_session)
     ├── errors.py    # Consistent error envelope handlers
     ├── healthz.py   # GET /healthz  (liveness)
-    ├── readyz.py    # GET /readyz   (readiness — checks DB)
+    ├── readyz.py    # GET /readyz   (readiness -- checks DB)
     ├── info.py      # GET /api/info
     ├── schemas.py   # Pydantic request/response schemas
     └── widgets.py   # GET|POST|PATCH|DELETE /api/widgets
@@ -126,10 +126,10 @@ Key design decisions:
 
 - **App factory pattern** enables clean testing without global state
 - **Async lifespan** manages DB engine, OTel provider setup, and connectivity check on startup/shutdown
-- **`/healthz` vs `/readyz`** follow Kubernetes probe conventions — liveness indicates the process is alive; readiness indicates it can serve traffic (DB reachable)
+- **`/healthz` vs `/readyz`** follow Kubernetes probe conventions -- liveness indicates the process is alive; readiness indicates it can serve traffic (DB reachable)
 - **Error envelopes** return `{"error": {"code": "...", "message": "..."}}` consistently across all error types
-- **OTel via environment variables** means zero code changes to switch observability backends — works with Jaeger, Grafana Tempo, Honeycomb, AWS X-Ray, and any OTLP-compatible collector
-- **Database is optional** — the app starts cleanly without `DATABASE_URL` set, which simplifies local development and CI
+- **OTel via environment variables** means zero code changes to switch observability backends -- works with Jaeger, Grafana Tempo, Honeycomb, AWS X-Ray, and any OTLP-compatible collector
+- **Database is optional** -- the app starts cleanly without `DATABASE_URL` set, which simplifies local development and CI
 
 ---
 
@@ -152,7 +152,7 @@ All logs are emitted as structured JSON via `structlog`. Trace IDs and span IDs 
 ### Running locally with Jaeger
 
 ```bash
-docker compose --profile observability up
+docker compose -- profile observability up
 ```
 
 Then open [http://localhost:16686](http://localhost:16686) to explore traces. The app automatically ships traces to the local Jaeger instance when `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317` is set in the Compose environment.
@@ -170,7 +170,7 @@ just postgres-up        # Start Postgres in the background
 just integration-test   # Run integration tests against it
 ```
 
-Postgres version is defined once in `.env.shared` and referenced by `docker-compose.yml` and CI — update it there to change it everywhere.
+Postgres version is defined once in `.env.shared` and referenced by `docker-compose.yml` and CI -- update it there to change it everywhere.
 
 **CI:** Integration tests run automatically in GitHub Actions via a Postgres service container on every push and PR to `main`.
 
@@ -178,7 +178,7 @@ Postgres version is defined once in `.env.shared` and referenced by `docker-comp
 
 ## Roadmap
 
-### Phase 1 — Core Application & Developer Tooling ✅
+### Phase 1 -- Core Application & Developer Tooling ✅
 
 - [x] `src/` layout with proper package structure
 - [x] App factory (`create_app()`) with async lifespan
@@ -197,7 +197,7 @@ Postgres version is defined once in `.env.shared` and referenced by `docker-comp
 
 ---
 
-### Phase 2 — Containerization ✅
+### Phase 2 -- Containerization ✅
 
 - [x] Multi-stage Dockerfile (builder + runtime)
 - [x] Non-root user (`uid/gid 10001`)
@@ -208,13 +208,13 @@ Postgres version is defined once in `.env.shared` and referenced by `docker-comp
 - [x] Docker Compose with app + Postgres (healthcheck, named volume)
 - [x] `.env.example` for local configuration reference
 - [x] Async DB integration with Alembic migrations
-- [x] Integration tests (API + database) — see [Integration Tests](#integration-tests)
+- [x] Integration tests (API + database) -- see [Integration Tests](#integration-tests)
 
 ---
 
-### Phase 3 — Observability 🔄
+### Phase 3 -- Observability 🔄
 
-Production-grade visibility baked into the container image itself — backend-agnostic and OTLP-native.
+Production-grade visibility baked into the container image itself -- backend-agnostic and OTLP-native.
 
 - [x] OpenTelemetry auto-instrumentation (FastAPI + SQLAlchemy)
 - [x] OTLP exporter configuration via environment variables
@@ -226,17 +226,17 @@ Production-grade visibility baked into the container image itself — backend-ag
 
 ---
 
-### Phase 4 — CI/CD & DevSecOps 📋
+### Phase 4 -- CI/CD & DevSecOps 📋
 
 Automated pipelines from commit to published container image, with security gates shifted left.
 
-- [ ] GitHub Actions — CI pipeline:
+- [ ] GitHub Actions -- CI pipeline:
   - [ ] Install dependencies with `uv`
   - [ ] Lint, typecheck (`pyright`), and format checks (`ruff`)
   - [ ] Unit tests
   - [ ] Integration tests (Postgres service container)
   - [ ] Docker build on every PR
-- [ ] GitHub Actions — publish pipeline (on merge to `main`):
+- [ ] GitHub Actions -- publish pipeline (on merge to `main`):
   - [ ] Build and push to GHCR (`ghcr.io/peterulsteen/fastapi-platform-template`)
   - [ ] Tag with git SHA and `latest`
 - [ ] Security scanning:
@@ -244,7 +244,7 @@ Automated pipelines from commit to published container image, with security gate
   - [ ] Container scanning: Trivy (`CRITICAL,HIGH` fail threshold)
   - [ ] IaC scanning: Checkov
   - [ ] Secret detection: Gitleaks
-- [ ] RenovateBot — automated dependency updates (Python, Docker digest pins, GitHub Actions)
+- [ ] RenovateBot -- automated dependency updates (Python, Docker digest pins, GitHub Actions)
 - [ ] CI status badge in README header
 
 ---
@@ -253,9 +253,9 @@ Automated pipelines from commit to published container image, with security gate
 
 This template is deployment-target agnostic. The container image produced by this repo runs anywhere that can pull from GHCR. Deployment examples are maintained in separate repositories:
 
-- Kubernetes + Helm — _coming soon_
-- AWS ECS Fargate + Terraform — _planned_
-- Google Cloud Run — _planned_
+- Kubernetes + Helm -- _coming soon_
+- AWS ECS Fargate + Terraform -- _planned_
+- Google Cloud Run -- _planned_
 
 ---
 

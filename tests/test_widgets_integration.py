@@ -34,11 +34,6 @@ TEST_DB_URL = os.getenv(
 )
 
 
-@pytest.fixture(scope="session")
-def anyio_backend() -> str:
-    return "asyncio"
-
-
 async def _ensure_test_database() -> None:
     """Create the test database if it does not already exist."""
     url = make_url(TEST_DB_URL)
