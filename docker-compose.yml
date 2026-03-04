@@ -17,6 +17,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
       OTEL_SERVICE_NAME: "fastapi-platform-template"
       OTEL_METRICS_EXPORTER: "none"
+      OTEL_INSECURE: "true"
     depends_on:
       postgres:
         condition: service_healthy

@@ -18,13 +18,13 @@ router = APIRouter(prefix="/widgets", tags=["widgets"])
 @router.get("", response_model=WidgetListResponse)
 async def list_widgets(
     session: DBSession,
-    offset: int = 0,
-    limit: int = Query(default=20, le=100),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
 ) -> WidgetListResponse:
     total_result = await session.execute(select(func.count()).select_from(Widget))
     total = total_result.scalar_one()
 
-    rows = await session.execute(select(Widget).offset(offset).limit(limit))
+    rows = await session.execute(select(Widget).order_by(Widget.id).offset(offset).limit(limit))
     items = list(rows.scalars().all())
 
     return WidgetListResponse(
@@ -54,10 +54,13 @@ async def get_widget(widget_id: int, session: DBSession) -> Widget:
 
 @router.patch("/{widget_id}", response_model=WidgetResponse)
 async def update_widget(widget_id: int, body: WidgetUpdate, session: DBSession) -> Widget:
+    if not body.model_fields_set:
+        raise HTTPException(status_code=422, detail="No fields to update")
     widget = await session.get(Widget, widget_id)
     if widget is None:
         raise HTTPException(status_code=404, detail="Widget not found")
-    widget.name = body.name
+    for field in body.model_fields_set:
+        setattr(widget, field, getattr(body, field))
     await session.commit()
     await session.refresh(widget)
     return widget

@@ -53,6 +53,10 @@ class Settings(BaseSettings):
         default="otlp",
         validation_alias=AliasChoices("OTEL_METRICS_EXPORTER"),
     )
+    otel_insecure: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("OTEL_INSECURE"),
+    )
 
 
 # lru_cache makes get_settings() a process-wide singleton. Tests that need to

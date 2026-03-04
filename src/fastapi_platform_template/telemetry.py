@@ -54,7 +54,10 @@ def _setup_tracing(settings: Settings, resource: Resource) -> None:
         return
 
     provider = TracerProvider(resource=resource)
-    exporter = OTLPSpanExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
+    exporter = OTLPSpanExporter(
+        endpoint=settings.otel_exporter_otlp_endpoint,
+        insecure=settings.otel_insecure,
+    )
     provider.add_span_processor(BatchSpanProcessor(exporter))
     trace.set_tracer_provider(provider)
 
@@ -63,7 +66,10 @@ def _setup_metrics(settings: Settings, resource: Resource) -> None:
     if not settings.otel_exporter_otlp_endpoint or settings.otel_metrics_exporter == "none":
         return
 
-    exporter = OTLPMetricExporter(endpoint=settings.otel_exporter_otlp_endpoint, insecure=True)
+    exporter = OTLPMetricExporter(
+        endpoint=settings.otel_exporter_otlp_endpoint,
+        insecure=settings.otel_insecure,
+    )
     reader = PeriodicExportingMetricReader(exporter)
     provider = MeterProvider(resource=resource, metric_readers=[reader])
     metrics.set_meter_provider(provider)

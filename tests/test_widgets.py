@@ -50,6 +50,7 @@ async def test_create_widget_returns_201(client: AsyncClient) -> None:
     assert body["name"] == "Acme"
     assert isinstance(body["id"], int)
     assert "created_at" in body
+    assert "updated_at" in body
 
 
 @pytest.mark.anyio
@@ -104,7 +105,7 @@ async def test_get_widget_not_found(client: AsyncClient) -> None:
     response = await client.get("/api/widgets/99999")
     assert response.status_code == 404
     body = response.json()
-    assert body["error"]["code"] == "http_error"
+    assert body["error"]["code"] == "not_found"
 
 
 @pytest.mark.anyio
@@ -125,7 +126,7 @@ async def test_delete_widget_not_found(client: AsyncClient) -> None:
     response = await client.delete("/api/widgets/99999")
     assert response.status_code == 404
     body = response.json()
-    assert body["error"]["code"] == "http_error"
+    assert body["error"]["code"] == "not_found"
 
 
 @pytest.mark.anyio
@@ -142,7 +143,7 @@ async def test_update_widget_returns_200(client: AsyncClient) -> None:
 async def test_update_widget_not_found(client: AsyncClient) -> None:
     response = await client.patch("/api/widgets/99999", json={"name": "Ghost"})
     assert response.status_code == 404
-    assert response.json()["error"]["code"] == "http_error"
+    assert response.json()["error"]["code"] == "not_found"
 
 
 @pytest.mark.anyio
@@ -151,4 +152,13 @@ async def test_update_widget_empty_name_is_rejected(client: AsyncClient) -> None
     widget_id = created.json()["id"]
 
     response = await client.patch(f"/api/widgets/{widget_id}", json={"name": ""})
+    assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_update_widget_no_fields_is_rejected(client: AsyncClient) -> None:
+    created = await client.post("/api/widgets", json={"name": "Valid"})
+    widget_id = created.json()["id"]
+
+    response = await client.patch(f"/api/widgets/{widget_id}", json={})
     assert response.status_code == 422

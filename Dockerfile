@@ -32,7 +32,7 @@ RUN addgroup --system --gid 10001 app \
 
 COPY --from=builder /app/.venv /app/.venv
 COPY src /app/src
-# Migrations run as a separate ECS task (or CI step) before new instances are deployed.
+# Migrations run as a separate container (or CI step) before new instances are deployed.
 # alembic.ini and the migrations directory must be present in the image for that to work.
 COPY alembic.ini ./
 COPY alembic ./alembic

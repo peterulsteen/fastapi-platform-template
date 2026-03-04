@@ -13,7 +13,7 @@ class WidgetCreate(BaseModel):
 
 
 class WidgetUpdate(BaseModel):
-    name: WidgetName
+    name: WidgetName | None = None
 
 
 class WidgetResponse(BaseModel):
@@ -22,6 +22,7 @@ class WidgetResponse(BaseModel):
     id: int
     name: str
     created_at: datetime
+    updated_at: datetime
 
 
 class WidgetListResponse(BaseModel):
