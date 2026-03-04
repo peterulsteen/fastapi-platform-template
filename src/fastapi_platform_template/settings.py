@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,14 +10,14 @@ class Settings(BaseSettings):
     """Application configuration loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_prefix="FASTAPI_ECS_REFERENCE_",
+        env_prefix="FASTAPI_PLATFORM_TEMPLATE_",
         case_sensitive=False,
         env_file=(".env", ".env.local"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    app_name: str = Field(default="fastapi-ecs-reference")
+    app_name: str = Field(default="fastapi-platform-template")
     # Override with a git tag or IMAGE_TAG env var in CI/CD so /api/info reflects
     # what is actually deployed.
     app_version: str = Field(default="0.1.0")
@@ -35,6 +35,24 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str | None = Field(default=None)
+
+    # Standard OpenTelemetry SDK environment variables — no app prefix, intentionally.
+    otel_exporter_otlp_endpoint: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OTEL_EXPORTER_OTLP_ENDPOINT"),
+    )
+    otel_service_name: str = Field(
+        default="fastapi-platform-template",
+        validation_alias=AliasChoices("OTEL_SERVICE_NAME"),
+    )
+    otel_traces_exporter: str = Field(
+        default="otlp",
+        validation_alias=AliasChoices("OTEL_TRACES_EXPORTER"),
+    )
+    otel_metrics_exporter: str = Field(
+        default="otlp",
+        validation_alias=AliasChoices("OTEL_METRICS_EXPORTER"),
+    )
 
 
 # lru_cache makes get_settings() a process-wide singleton. Tests that need to

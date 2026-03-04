@@ -6,24 +6,26 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRouter
 
-from fastapi_ecs_reference.api.errors import install_error_handlers
-from fastapi_ecs_reference.api.health import router as health_router
-from fastapi_ecs_reference.api.info import router as info_router
-from fastapi_ecs_reference.api.widgets import router as widgets_router
-from fastapi_ecs_reference.db import (
+from fastapi_platform_template.api.errors import install_error_handlers
+from fastapi_platform_template.api.healthz import router as healthz_router
+from fastapi_platform_template.api.info import router as info_router
+from fastapi_platform_template.api.readyz import router as readyz_router
+from fastapi_platform_template.api.widgets import router as widgets_router
+from fastapi_platform_template.db import (
     create_engine,
     create_sessionmaker,
     lifespan_db_connectivity_check,
 )
-from fastapi_ecs_reference.logging import configure_logging
-from fastapi_ecs_reference.settings import get_settings
+from fastapi_platform_template.logging import configure_logging
+from fastapi_platform_template.settings import get_settings
+from fastapi_platform_template.telemetry import setup_telemetry
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(level=settings.log_level)
-    logger = structlog.stdlib.get_logger("fastapi_ecs_reference")
+    logger = structlog.stdlib.get_logger("fastapi_platform_template")
 
     engine = create_engine(settings)
     app.state.db_sessionmaker = create_sessionmaker(engine) if engine is not None else None
@@ -73,9 +75,13 @@ def create_app() -> FastAPI:
     )
 
     install_error_handlers(app)
+    setup_telemetry(app, settings)
+
+    # Probes are top-level (no /api prefix) — Kubernetes convention.
+    app.include_router(healthz_router, tags=["probes"])
+    app.include_router(readyz_router, tags=["probes"])
 
     api = APIRouter(prefix="/api")
-    api.include_router(health_router, tags=["system"])
     api.include_router(info_router, tags=["system"])
     api.include_router(widgets_router)
     app.include_router(api)

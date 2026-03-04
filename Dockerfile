@@ -41,9 +41,10 @@ USER app
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"
 
-CMD ["gunicorn", "fastapi_ecs_reference.main:app", \
+CMD ["gunicorn", "fastapi_platform_template.main:app", \
     "-k", "uvicorn.workers.UvicornWorker", \
     "--bind", "0.0.0.0:8000", \
-    "--workers", "2"]
+    "--workers", "2", \
+    "--worker-tmp-dir", "/dev/shm"]

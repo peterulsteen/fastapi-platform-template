@@ -3,14 +3,14 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, select
 
-from fastapi_ecs_reference.api.deps import DBSession
-from fastapi_ecs_reference.api.schemas import (
+from fastapi_platform_template.api.deps import DBSession
+from fastapi_platform_template.api.schemas import (
     WidgetCreate,
     WidgetListResponse,
     WidgetResponse,
     WidgetUpdate,
 )
-from fastapi_ecs_reference.models import Widget
+from fastapi_platform_template.models import Widget
 
 router = APIRouter(prefix="/widgets", tags=["widgets"])
 

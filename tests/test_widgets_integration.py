@@ -6,7 +6,7 @@ These tests require a running Postgres instance. Start one locally with:
     docker compose --env-file .env.shared up -d postgres
 
 The test database is created automatically if it does not already exist.
-Set FASTAPI_ECS_REFERENCE_DATABASE_URL to override the default connection URL.
+Set FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL to override the default connection URL.
 """
 
 from __future__ import annotations
@@ -24,12 +24,12 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from fastapi_ecs_reference.api.deps import get_session
-from fastapi_ecs_reference.main import create_app
-from fastapi_ecs_reference.models import Base, Widget
+from fastapi_platform_template.api.deps import get_session
+from fastapi_platform_template.main import create_app
+from fastapi_platform_template.models import Base, Widget
 
 TEST_DB_URL = os.getenv(
-    "FASTAPI_ECS_REFERENCE_DATABASE_URL",
+    "FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL",
     "postgresql+asyncpg://postgres:postgres@localhost:5432/test",
 )
 
