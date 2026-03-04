@@ -23,3 +23,9 @@ class Widget(Base):
         default=lambda: datetime.now(tz=UTC),
         server_default=func.now(),
     )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(tz=UTC),
+        server_default=func.now(),
+        onupdate=lambda: datetime.now(tz=UTC),
+    )

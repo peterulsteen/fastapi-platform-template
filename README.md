@@ -56,7 +56,7 @@ just dev
 Run with Docker Compose (includes Postgres):
 
 ```bash
-docker compose up --build
+docker compose --env-file .env.shared up --build
 ```
 
 Common commands via `just`:
@@ -90,13 +90,14 @@ All settings are environment variables using the prefix `FASTAPI_PLATFORM_TEMPLA
 | `FASTAPI_PLATFORM_TEMPLATE_APP_VERSION` | `0.1.0` | Version string — override with a git tag in CI/CD |
 | `FASTAPI_PLATFORM_TEMPLATE_ENVIRONMENT` | `dev` | Environment name |
 | `FASTAPI_PLATFORM_TEMPLATE_LOG_LEVEL` | `INFO` | Log level |
-| `FASTAPI_PLATFORM_TEMPLATE_SHOW_ENVIRONMENT` | `false` | Include `environment` field in `/readyz` response |
+| `FASTAPI_PLATFORM_TEMPLATE_SHOW_ENVIRONMENT` | `false` | Include `environment` field in `/api/info` response |
 | `FASTAPI_PLATFORM_TEMPLATE_CORS_ORIGINS` | `["*"]` | CORS allowed origins — **restrict in production** |
 | `FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL` | _(optional)_ | Async Postgres URL |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | _(optional)_ | OTLP collector endpoint (e.g. `http://localhost:4317`) |
 | `OTEL_SERVICE_NAME` | `fastapi-platform-template` | Service name reported to your observability backend |
 | `OTEL_TRACES_EXPORTER` | `otlp` | Trace exporter — set to `none` to disable |
-| `OTEL_METRICS_EXPORTER` | `otlp` | Metrics exporter — set to `none` to disable |
+| `OTEL_METRICS_EXPORTER` | `otlp` | Metrics exporter -- set to `none` to disable |
+| `OTEL_INSECURE` | `false` | Disable TLS for OTLP gRPC -- set to `true` for local collectors |
 
 See `.env.example` for a complete reference.
 
@@ -215,11 +216,11 @@ Postgres version is defined once in `.env.shared` and referenced by `docker-comp
 
 Production-grade visibility baked into the container image itself — backend-agnostic and OTLP-native.
 
-- [ ] OpenTelemetry auto-instrumentation (FastAPI + SQLAlchemy)
-- [ ] OTLP exporter configuration via environment variables
-- [ ] Trace ID injection into structlog JSON log records
-- [ ] Prometheus metrics endpoint (`/metrics`) via `prometheus-fastapi-instrumentator`
-- [ ] Jaeger service in Docker Compose under an `observability` profile for local development
+- [x] OpenTelemetry auto-instrumentation (FastAPI + SQLAlchemy)
+- [x] OTLP exporter configuration via environment variables
+- [x] Trace ID injection into structlog JSON log records
+- [x] Prometheus metrics endpoint (`/metrics`) via `prometheus-fastapi-instrumentator`
+- [x] Jaeger service in Docker Compose under an `observability` profile for local development
 - [ ] Grafana + Prometheus in Docker Compose under `observability` profile
 - [ ] Runbook template
 

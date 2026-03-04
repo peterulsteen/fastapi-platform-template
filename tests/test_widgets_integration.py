@@ -191,7 +191,7 @@ async def test_get_deleted_widget_returns_404(
 
     response = await client.get(f"/api/widgets/{widget_id}")
     assert response.status_code == 404
-    assert response.json()["error"]["code"] == "http_error"
+    assert response.json()["error"]["code"] == "not_found"
 
 
 @pytest.mark.anyio

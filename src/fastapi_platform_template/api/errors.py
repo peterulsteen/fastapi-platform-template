@@ -8,6 +8,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = structlog.stdlib.get_logger(__name__)
 
+_STATUS_TO_ERROR_CODE: dict[int, str] = {
+    400: "bad_request",
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "conflict",
+    422: "validation_error",
+    429: "rate_limited",
+    503: "service_unavailable",
+}
+
 
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
@@ -42,11 +54,8 @@ def install_error_handlers(app: FastAPI) -> None:
             status_code=exc.status_code,
             detail=exc.detail,
         )
-        # Keep a stable envelope across all error responses.
-        # `details` is optional and omitted when not present.
-        # TODO: map status codes to specific error codes (e.g. "not_found", "forbidden")
-        # so clients can branch programmatically without inspecting the HTTP status.
-        payload = {"error": {"code": "http_error", "message": exc.detail}}
+        code = _STATUS_TO_ERROR_CODE.get(exc.status_code, "http_error")
+        payload = {"error": {"code": code, "message": exc.detail}}
         return JSONResponse(status_code=exc.status_code, content=payload)
 
     @app.exception_handler(Exception)
