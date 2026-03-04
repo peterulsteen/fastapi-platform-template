@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from fastapi_ecs_reference.settings import Settings, get_settings
+from fastapi_platform_template.settings import Settings, get_settings
 
 router = APIRouter()
 

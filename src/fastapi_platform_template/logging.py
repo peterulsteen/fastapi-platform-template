@@ -4,6 +4,18 @@ import logging
 import sys
 
 import structlog
+from opentelemetry import trace
+from structlog.types import EventDict, WrappedLogger
+
+
+def _add_otel_span_context(logger: WrappedLogger, method: str, event_dict: EventDict) -> EventDict:
+    """Inject OTel trace_id and span_id into the log record if an active span exists."""
+    span = trace.get_current_span()
+    ctx = span.get_span_context()
+    if ctx and ctx.trace_id != 0:
+        event_dict["trace_id"] = format(ctx.trace_id, "032x")
+        event_dict["span_id"] = format(ctx.span_id, "016x")
+    return event_dict
 
 
 def configure_logging(*, level: str) -> None:
@@ -17,6 +29,7 @@ def configure_logging(*, level: str) -> None:
             processor=structlog.processors.JSONRenderer(),
             foreign_pre_chain=[
                 structlog.contextvars.merge_contextvars,
+                _add_otel_span_context,
                 structlog.stdlib.add_logger_name,
                 structlog.stdlib.add_log_level,
                 structlog.processors.TimeStamper(fmt="iso"),
@@ -28,6 +41,7 @@ def configure_logging(*, level: str) -> None:
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
+            _add_otel_span_context,
             structlog.stdlib.filter_by_level,
             structlog.stdlib.add_logger_name,
             structlog.stdlib.add_log_level,

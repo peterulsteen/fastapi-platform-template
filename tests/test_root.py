@@ -3,7 +3,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from fastapi_ecs_reference.main import create_app
+from fastapi_platform_template.main import create_app
 
 
 @pytest.fixture
@@ -18,10 +18,18 @@ def test_root_returns_hello_world(client: TestClient) -> None:
     assert response.json() == {"message": "Hello, world!"}
 
 
-def test_health_is_ok(client: TestClient) -> None:
-    response = client.get("/api/health")
+def test_healthz_is_ok(client: TestClient) -> None:
+    response = client.get("/healthz")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_readyz_no_database(client: TestClient) -> None:
+    response = client.get("/readyz")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["db_status"] == "not_configured"
 
 
 def test_info_has_expected_shape(client: TestClient) -> None:

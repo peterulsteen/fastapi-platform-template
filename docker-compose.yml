@@ -3,7 +3,7 @@ services:
     build: .
     command: alembic upgrade head
     environment:
-      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
+      FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
     depends_on:
       postgres:
         condition: service_healthy
@@ -13,7 +13,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      FASTAPI_ECS_REFERENCE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
+      FASTAPI_PLATFORM_TEMPLATE_DATABASE_URL: "postgresql+asyncpg://postgres:postgres@postgres:5432/postgres"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317"
+      OTEL_SERVICE_NAME: "fastapi-platform-template"
+      OTEL_METRICS_EXPORTER: "none"
     depends_on:
       postgres:
         condition: service_healthy
@@ -24,7 +27,7 @@ services:
   # Pass --env-file .env.shared to docker compose (or use the Justfile targets) so the
   # variable is substituted correctly. The fallback keeps the file valid in bare docker compose calls.
   postgres:
-    image: postgres:${POSTGRES_VERSION:-16}-alpine
+    image: postgres:${POSTGRES_VERSION:-17}-alpine
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -38,6 +41,16 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  # Start with: docker compose --profile observability up
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    profiles: [ "observability" ]
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
 
 volumes:
   postgres_data: {}

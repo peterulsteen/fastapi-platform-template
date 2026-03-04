@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from fastapi_ecs_reference.settings import Settings
+from fastapi_platform_template.settings import Settings
 
 
 def create_engine(settings: Settings) -> AsyncEngine | None:

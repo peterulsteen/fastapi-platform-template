@@ -1,7 +1,7 @@
 [project]
-name = "fastapi-ecs-reference"
+name = "fastapi-platform-template"
 version = "0.1.0"
-description = "A production-ready FastAPI microservice deployed to AWS using Terraform + GitHub Actions."
+description = "A production-grade, cloud-native FastAPI service template."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [ { name = "Peter Ulsteen", email = "peter@peterulsteen.com" } ]
@@ -15,6 +15,11 @@ dependencies = [
   "asyncpg>=0.31.0",
   "fastapi[standard]>=0.123.9",
   "gunicorn>=23.0.0",
+  "opentelemetry-exporter-otlp-proto-grpc>=1.39.1",
+  "opentelemetry-instrumentation-fastapi>=0.60b1",
+  "opentelemetry-instrumentation-sqlalchemy>=0.60b1",
+  "opentelemetry-sdk>=1.39.1",
+  "prometheus-fastapi-instrumentator>=7.1.0",
   "pydantic>=2.12.5",
   "pydantic-settings>=2.8.1",
   "sqlalchemy>=2.0.46",

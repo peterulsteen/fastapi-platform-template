@@ -5,6 +5,6 @@ from fastapi import APIRouter
 router = APIRouter()
 
 
-@router.get("/health")
-async def health() -> dict[str, str]:
+@router.get("/healthz")
+async def healthz() -> dict[str, str]:
     return {"status": "ok"}

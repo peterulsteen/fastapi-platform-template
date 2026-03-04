@@ -6,9 +6,9 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from fastapi_ecs_reference.api.deps import get_session
-from fastapi_ecs_reference.main import create_app
-from fastapi_ecs_reference.models import Base
+from fastapi_platform_template.api.deps import get_session
+from fastapi_platform_template.main import create_app
+from fastapi_platform_template.models import Base
 
 
 @pytest.fixture
@@ -25,11 +25,21 @@ async def client() -> AsyncGenerator[AsyncClient]:
 
     app = create_app()
     app.dependency_overrides[get_session] = override_get_session
+    app.state.db_sessionmaker = session_factory
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
 
     await engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_readyz_with_database(client: AsyncClient) -> None:
+    response = await client.get("/readyz")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["db_status"] == "ok"
 
 
 @pytest.mark.anyio
