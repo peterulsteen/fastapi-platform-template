@@ -31,10 +31,38 @@ integration-test:
 postgres-up:
     docker compose --env-file .env.shared up -d postgres
 
+# Apply all pending Alembic migrations.
+migrate:
+    uv run alembic upgrade head
+
+# Open a psql session against the running Postgres container.
+psql:
+    docker compose --env-file .env.shared exec postgres psql -U postgres
+
 # Start the full stack (app + migrations + Postgres).
 compose-up:
     docker compose --env-file .env.shared up --build
 
-# Start the full stack with observability (app + Postgres + Jaeger).
+# Stop and remove all running stack containers.
+down:
+    docker compose --env-file .env.shared --profile observability down
+
+# Follow log output from all running stack containers.
+logs:
+    docker compose --env-file .env.shared logs -f
+
+# Start the full stack with observability (app + Postgres + Jaeger + Prometheus + Grafana).
 observability-up:
     docker compose --env-file .env.shared --profile observability up --build
+
+# Open Grafana in the default browser (run observability-up first).
+grafana:
+    open http://localhost:3000
+
+# Open Jaeger in the default browser (run observability-up first).
+jaeger:
+    open http://localhost:16686
+
+# Open Prometheus in the default browser (run observability-up first).
+prometheus:
+    open http://localhost:9090

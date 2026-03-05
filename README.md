@@ -69,13 +69,22 @@ just lint              # Ruff lint
 just format            # Ruff format
 just typecheck         # Pyright static type check
 just check             # Lint + typecheck + unit tests combined
+just migrate           # Apply pending Alembic migrations
+just psql              # Open a psql session (requires running Postgres)
+just compose-up        # Start full stack (app + Postgres)
+just down              # Stop and remove all stack containers
+just logs              # Follow log output from running containers
+just observability-up  # Start full stack with Jaeger, Prometheus, Grafana
+just jaeger            # Open Jaeger UI in browser
+just prometheus        # Open Prometheus in browser
+just grafana           # Open Grafana in browser
 ```
 
 Database migrations:
 
 ```bash
-uv run alembic upgrade head
-uv run alembic revision --autogenerate -m "description"
+just migrate                                                 # Apply migrations
+uv run alembic revision --autogenerate -m "description"     # Create a new migration
 ```
 
 ---
@@ -152,7 +161,7 @@ All logs are emitted as structured JSON via `structlog`. Trace IDs and span IDs 
 ### Running locally with Jaeger
 
 ```bash
-docker compose -- profile observability up
+docker compose --profile observability up
 ```
 
 Then open [http://localhost:16686](http://localhost:16686) to explore traces. The app automatically ships traces to the local Jaeger instance when `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317` is set in the Compose environment.
@@ -212,7 +221,7 @@ Postgres version is defined once in `.env.shared` and referenced by `docker-comp
 
 ---
 
-### Phase 3 -- Observability 🔄
+### Phase 3 -- Observability ✅
 
 Production-grade visibility baked into the container image itself -- backend-agnostic and OTLP-native.
 
@@ -221,8 +230,8 @@ Production-grade visibility baked into the container image itself -- backend-agn
 - [x] Trace ID injection into structlog JSON log records
 - [x] Prometheus metrics endpoint (`/metrics`) via `prometheus-fastapi-instrumentator`
 - [x] Jaeger service in Docker Compose under an `observability` profile for local development
-- [ ] Grafana + Prometheus in Docker Compose under `observability` profile
-- [ ] Runbook template
+- [x] Grafana + Prometheus in Docker Compose under `observability` profile
+- [x] Runbook template
 
 ---
 
